@@ -1382,32 +1382,32 @@ function exportToPNGByWidth(responseEl, btn, targetWidth = 720) {
         box-sizing: border-box;
         z-index: -9999;
         ${isLight ? 
-          "background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; box-shadow: 0 10px 30px rgba(0,0,0,0.08);" : 
-          "background: #111422; color: #f8fafc; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.5);"
+          "background: #ffffff; color: #1f1e1d; border: 1.5px solid #d3cfc2; box-shadow: 0 10px 30px rgba(0,0,0,0.08);" : 
+          "background: #1f1e1d; color: #f1efe9; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.5);"
         }
       `;
 
       offscreenCard.innerHTML = `
         <!-- Card Header -->
-        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.12)'};">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid ${isLight ? '#e5e2d9' : 'rgba(255,255,255,0.12)'};">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <div style="width: 10px; height: 10px; border-radius: 50%; background: #6366f1;"></div>
-            <span style="font-weight: 800; font-size: 12.5px; color: ${isLight ? '#6366f1' : '#a5b4fc'}; letter-spacing: 0.5px;">Gemini Helper (${modeLabel})</span>
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #d97757;"></div>
+            <span style="font-weight: 800; font-size: 12.5px; color: ${isLight ? '#d97757' : '#e2916f'}; letter-spacing: 0.5px;">Gemini Helper (${modeLabel})</span>
           </div>
-          <span style="font-size: 11px; color: ${isLight ? '#64748b' : '#94a3b8'};">${nowStr}</span>
+          <span style="font-size: 11px; color: ${isLight ? '#6b6a63' : '#aba9a0'};">${nowStr}</span>
         </div>
 
         <!-- User Question Box -->
         ${questionText ? `
-        <div style="background: ${isLight ? '#f1f5f9' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${isLight ? '#cbd5e1' : 'rgba(255,255,255,0.1)'}; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
-          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#475569' : '#94a3b8'}; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">👤 User</div>
-          <div style="font-size: 13px; font-weight: 600; line-height: 1.5; color: ${isLight ? '#0f172a' : '#f8fafc'}; white-space: pre-wrap; word-break: break-word;">${escapeHTML(questionText)}</div>
+        <div style="background: ${isLight ? '#f5f4ee' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${isLight ? '#d3cfc2' : 'rgba(255,255,255,0.1)'}; border-radius: 10px; padding: 12px 14px; margin-bottom: 14px;">
+          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#6b6a63' : '#aba9a0'}; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">👤 User</div>
+          <div style="font-size: 13px; font-weight: 600; line-height: 1.5; color: ${isLight ? '#1f1e1d' : '#f1efe9'}; white-space: pre-wrap; word-break: break-word;">${escapeHTML(questionText)}</div>
         </div>
         ` : ''}
 
         <!-- Gemini Answer Markdown Card Box -->
         <div style="background: ${isLight ? '#ffffff' : 'transparent'}; border-radius: 10px;">
-          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#6366f1' : '#a5b4fc'}; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">✨ Gemini</div>
+          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#d97757' : '#e2916f'}; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">✨ Gemini</div>
           <div class="gemini-offscreen-body" style="font-size: 13px; line-height: 1.6; word-break: break-word;">
             ${formattedBodyHTML}
           </div>
@@ -1486,9 +1486,9 @@ function renderMarkdownToPrettyHTML(mdText, isLight) {
   let html = mdText
     .replace(/```([\s\S]*?)```/g, (match, p1) => {
       const codeLines = p1.trim();
-      return `<pre style="background: ${isLight ? '#f1f5f9' : '#0f172a'}; color: ${isLight ? '#0f172a' : '#f8fafc'}; border: 1px solid ${isLight ? '#cbd5e1' : 'rgba(255,255,255,0.15)'}; border-radius: 8px; padding: 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; overflow-x: auto; margin: 10px 0;"><code>${escapeHTML(codeLines)}</code></pre>`;
+      return `<pre style="background: ${isLight ? '#f5f4ee' : '#1f1e1d'}; color: ${isLight ? '#1f1e1d' : '#f1efe9'}; border: 1px solid ${isLight ? '#d3cfc2' : 'rgba(255,255,255,0.15)'}; border-radius: 8px; padding: 12px; font-family: Consolas, Monaco, monospace; font-size: 12px; overflow-x: auto; margin: 10px 0;"><code>${escapeHTML(codeLines)}</code></pre>`;
     })
-    .replace(/`([^`]+)`/g, `<code style="background: ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.1)'}; padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 12px;">$1</code>`)
+    .replace(/`([^`]+)`/g, `<code style="background: ${isLight ? '#e5e2d9' : 'rgba(255,255,255,0.1)'}; padding: 2px 5px; border-radius: 4px; font-family: monospace; font-size: 12px;">$1</code>`)
     .replace(/\*\*([^*]+)\*\*/g, `<strong>$1</strong>`)
     .replace(/\n/g, "<br>");
   return html;
@@ -1592,8 +1592,8 @@ function exportToPNG(responseEl, btn) {
         box-sizing: border-box;
         z-index: -9999;
         ${isLight ? 
-          "background: #ffffff; color: #0f172a; border: 1.5px solid #cbd5e1; box-shadow: 0 10px 30px rgba(0,0,0,0.08);" : 
-          "background: #111422; color: #f8fafc; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.5);"
+          "background: #ffffff; color: #1f1e1d; border: 1.5px solid #d3cfc2; box-shadow: 0 10px 30px rgba(0,0,0,0.08);" : 
+          "background: #1f1e1d; color: #f1efe9; border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 10px 30px rgba(0,0,0,0.5);"
         }
       `;
 
@@ -1601,25 +1601,25 @@ function exportToPNG(responseEl, btn) {
 
       offscreenCard.innerHTML = `
         <!-- Card Header -->
-        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid ${isLight ? '#e2e8f0' : 'rgba(255,255,255,0.12)'};">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; margin-bottom: 16px; border-bottom: 1px solid ${isLight ? '#e5e2d9' : 'rgba(255,255,255,0.12)'};">
           <div style="display: flex; align-items: center; gap: 8px;">
-            <div style="width: 10px; height: 10px; border-radius: 50%; background: #6366f1;"></div>
-            <span style="font-weight: 800; font-size: 13px; color: ${isLight ? '#6366f1' : '#a5b4fc'}; letter-spacing: 0.5px;">Gemini Helper Export</span>
+            <div style="width: 10px; height: 10px; border-radius: 50%; background: #d97757;"></div>
+            <span style="font-weight: 800; font-size: 13px; color: ${isLight ? '#d97757' : '#e2916f'}; letter-spacing: 0.5px;">Gemini Helper Export</span>
           </div>
-          <span style="font-size: 11px; color: ${isLight ? '#64748b' : '#94a3b8'};">${nowStr}</span>
+          <span style="font-size: 11px; color: ${isLight ? '#6b6a63' : '#aba9a0'};">${nowStr}</span>
         </div>
 
         <!-- User Question Box (질문이 있는 경우) -->
         ${questionText ? `
-        <div style="background: ${isLight ? '#f1f5f9' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${isLight ? '#cbd5e1' : 'rgba(255,255,255,0.1)'}; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;">
-          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#475569' : '#94a3b8'}; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">👤 User</div>
-          <div style="font-size: 13.5px; font-weight: 600; line-height: 1.5; color: ${isLight ? '#0f172a' : '#f8fafc'}; white-space: pre-wrap; word-break: break-word;">${questionText}</div>
+        <div style="background: ${isLight ? '#f5f4ee' : 'rgba(255,255,255,0.05)'}; border: 1px solid ${isLight ? '#d3cfc2' : 'rgba(255,255,255,0.1)'}; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px;">
+          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#6b6a63' : '#aba9a0'}; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px;">👤 User</div>
+          <div style="font-size: 13.5px; font-weight: 600; line-height: 1.5; color: ${isLight ? '#1f1e1d' : '#f1efe9'}; white-space: pre-wrap; word-break: break-word;">${questionText}</div>
         </div>
         ` : ''}
 
         <!-- Gemini Answer Box -->
         <div style="background: ${isLight ? '#ffffff' : 'transparent'}; border-radius: 10px;">
-          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#6366f1' : '#a5b4fc'}; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">✨ Gemini</div>
+          <div style="font-size: 11px; font-weight: 700; color: ${isLight ? '#d97757' : '#e2916f'}; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">✨ Gemini</div>
           <div class="gemini-offscreen-body" style="font-size: 13.5px; line-height: 1.6; word-break: break-word;">
             ${responseClone.innerHTML}
           </div>

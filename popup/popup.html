@@ -6,86 +6,107 @@
   <title>Gemini Extension Helper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="app-container">
-    <!-- 헤더 -->
     <header class="app-header">
-      <div class="logo-area">
-        <h1>Gemini Helper</h1>
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10 4.2H4.6C3.7 4.2 3 4.9 3 5.8L2.9 17.9c0 .9.7 1.6 1.6 1.6h14.9c.9 0 1.6-.7 1.6-1.6V8c0-.9-.7-1.6-1.6-1.6h-7.6l-1.8-2.2z" fill="var(--accent)"/>
+          <circle cx="18.5" cy="18.2" r="4.6" fill="var(--bg-elevated)"/>
+          <circle cx="18.5" cy="18.2" r="3.3" fill="none" stroke="var(--text-main)" stroke-width="1.4"/>
+          <path d="M18.5 13.9v.9M18.5 21.6v.9M22.5 18.2h-.9M15.4 18.2h-.9M21.3 15.4l-.65.65M16.35 20.15l-.65.65M21.3 21l-.65-.65M16.35 16.25l-.65-.65" stroke="var(--text-main)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <div class="brand-text">
+          <h1>Gemini Helper</h1>
+          <span class="brand-sub">폴더 &amp; 사용량 관리</span>
+        </div>
       </div>
-      <span class="version" id="plan-badge" style="background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 10px; font-weight: 700; color: #50e3c2;">PRO</span>
     </header>
 
-    <!-- 테마 설정 카드 -->
-    <section class="card theme-section">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-        <span class="section-title" style="margin-bottom: 0; white-space: nowrap;">🎨 테마 설정</span>
-        <div class="theme-toggle-group" id="theme-toggle-group">
-          <button class="theme-btn active" data-theme="system" title="크롬/시스템 설정에 따름">🖥️ 시스템</button>
-          <button class="theme-btn" data-theme="dark" title="다크 모드">🌙 다크</button>
-          <button class="theme-btn" data-theme="light" title="라이트 모드">☀️ 라이트</button>
-        </div>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>테마</h2>
+      </div>
+      <div class="segmented" id="theme-toggle-group" role="radiogroup" aria-label="테마 선택">
+        <button type="button" class="segmented-btn active" data-theme="system" role="radio" aria-checked="true" title="시스템 설정에 따름">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4" width="15" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 17.5h6M10 14v3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>시스템</span>
+        </button>
+        <button type="button" class="segmented-btn" data-theme="dark" role="radio" aria-checked="false" title="다크 모드">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M17 11.5A7 7 0 1 1 8.5 3a5.5 5.5 0 0 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          <span>다크</span>
+        </button>
+        <button type="button" class="segmented-btn" data-theme="light" role="radio" aria-checked="false" title="라이트 모드">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.4"/><path d="M10 2.5v2M10 15.5v2M17.5 10h-2M4.5 10h-2M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4M15.3 15.3l-1.4-1.4M6.1 6.1 4.7 4.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>라이트</span>
+        </button>
       </div>
     </section>
 
-    <!-- 실시간 Gemini 사용량 트래커 (/usage 연동) -->
-    <section class="card usage-section">
-      <h2 class="section-title">Gemini 사용량 정보 (/usage)</h2>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>사용량</h2>
+        <span class="panel-hint" id="usage-updated-hint">gemini.google.com/usage 연동</span>
+      </div>
       <div class="usage-grid">
-        <div class="usage-box">
-          <div class="usage-label">Current Usage</div>
-          <div class="usage-value" id="current-usage">1%</div>
-          <div class="progress-container">
-            <div class="progress-bar" id="current-progress" style="width: 1%"></div>
-          </div>
-          <div class="usage-subtext" id="current-usage-sub" style="font-size: 10.5px; opacity: 0.75; margin-top: 5px;">오후 2:23에 초기화</div>
+        <div class="usage-stat">
+          <span class="usage-label">Current Usage</span>
+          <span class="usage-value" id="current-usage">1%</span>
+          <div class="meter"><div class="meter-fill" id="current-progress" style="transform: scaleX(0.01)"></div></div>
+          <span class="usage-sub" id="current-usage-sub">오후 2:23에 초기화</span>
         </div>
-        <div class="usage-box">
-          <div class="usage-label">Weekly Limit</div>
-          <div class="usage-value" id="weekly-usage">3%</div>
-          <div class="progress-container">
-            <div class="progress-bar weekly" id="weekly-progress" style="width: 3%"></div>
-          </div>
-          <div class="usage-subtext" id="weekly-usage-sub" style="font-size: 10.5px; opacity: 0.75; margin-top: 5px;">7월 29일 오전 10:23에 초기화</div>
+        <div class="usage-stat">
+          <span class="usage-label">Weekly Limit</span>
+          <span class="usage-value" id="weekly-usage">3%</span>
+          <div class="meter"><div class="meter-fill meter-fill-weekly" id="weekly-progress" style="transform: scaleX(0.03)"></div></div>
+          <span class="usage-sub" id="weekly-usage-sub">7월 29일 오전 10:23에 초기화</span>
         </div>
       </div>
     </section>
 
-    <!-- 대화창 너비 설정 카드 -->
-    <section class="card width-section">
-      <h2 class="section-title">대화창 너비 설정</h2>
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
-        <span style="font-size: 11.5px; color: var(--text-muted);">↔️ 대화창 폭:</span>
-        <input type="range" id="popup-width-range" min="750" max="1800" step="25" value="960" style="flex-grow: 1; accent-color: #6366f1; cursor: pointer;">
-        <span id="popup-width-val" style="font-size: 11px; font-weight: 700; color: #50e3c2; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 6px;">960px</span>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>대화창 너비</h2>
+        <span class="width-readout" id="popup-width-val">960px</span>
       </div>
-      <div style="display: flex; justify-content: space-between; gap: 4px;">
-        <button class="btn btn-outline btn-xs popup-preset-btn" data-width="750px">750px</button>
-        <button class="btn btn-outline btn-xs popup-preset-btn" data-width="850px">850px</button>
-        <button class="btn btn-outline btn-xs popup-preset-btn" data-width="1100px">1100px</button>
-        <button class="btn btn-outline btn-xs popup-preset-btn" data-width="1400px">1400px</button>
-        <button class="btn btn-outline btn-xs popup-preset-btn" data-width="100%">100% Wide</button>
+      <input type="range" id="popup-width-range" class="width-slider" min="750" max="1800" step="25" value="960" aria-label="대화창 폭">
+      <div class="preset-row">
+        <button class="preset-btn popup-preset-btn" data-width="750px">750</button>
+        <button class="preset-btn popup-preset-btn" data-width="850px">850</button>
+        <button class="preset-btn popup-preset-btn" data-width="1100px">1100</button>
+        <button class="preset-btn popup-preset-btn" data-width="1400px">1400</button>
+        <button class="preset-btn popup-preset-btn" data-width="100%">Wide</button>
       </div>
     </section>
 
-    <!-- 백업 및 AI 자동 정리 도구 (폴더 관리는 사이드바에서 일임) -->
-    <section class="card tools-section">
-      <h2 class="section-title">데이터 백업 & AI 자동 정리</h2>
-      <div class="tools-grid">
-        <button id="btn-export-json" class="btn btn-outline" title="폴더 구조 백업">JSON 내보내기</button>
-        <button id="btn-import-json" class="btn btn-outline" title="폴더 구조 복원">JSON 가져오기</button>
-        <input type="file" id="file-import-json" class="hidden" accept=".json">
+    <section class="panel">
+      <div class="panel-head">
+        <h2>백업 &amp; 자동 정리</h2>
       </div>
-      <button id="btn-ai-prompt" class="btn btn-gradient-purple">
-        <span class="icon">✨</span> AI 폴더 자동 분류 프롬프트 복사
+      <div class="button-row">
+        <button id="btn-export-json" class="btn btn-outline" title="폴더 구조 백업">
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5v9M5.5 8l3.5 3.5L12.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13v1.5A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          내보내기
+        </button>
+        <button id="btn-import-json" class="btn btn-outline" title="폴더 구조 복원">
+          <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 11.5v-9M5.5 6 9 2.5 12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13v1.5A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          가져오기
+        </button>
+      </div>
+      <button id="btn-ai-prompt" class="btn btn-accent btn-block">
+        <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5 10.2 6.8 14.5 8 10.2 9.2 9 13.5 7.8 9.2 3.5 8 7.8 6.8 9 2.5Z" fill="currentColor"/></svg>
+        AI 폴더 자동 분류 프롬프트 복사
       </button>
-      <div class="prompt-hint">
-        * 폴더 관리는 Gemini 웹 사이드바에서 직접 실행하실 수 있습니다.
-      </div>
+      <p class="hint-text">폴더 관리는 Gemini 웹 사이드바에서 직접 실행할 수 있습니다.</p>
     </section>
+
+    <footer class="app-footer">
+      <span>Gemini Extension</span>
+      <span class="version-tag">v1.2.4</span>
+    </footer>
   </div>
   <script src="popup.js"></script>
 </body>

@@ -19,7 +19,7 @@
 }
 
 .gemini-drag-handle:hover {
-  background-color: rgba(99, 102, 241, 0.4);
+  background-color: rgba(217, 119, 87, 0.4);
   height: 8px;
 }
 
@@ -146,10 +146,10 @@ body.gemini-resizing {
 }
 
 .gemini-toc-item.active {
-  background: rgba(99, 102, 241, 0.15);
-  color: #818cf8;
+  background: rgba(217, 119, 87, 0.15);
+  color: #e2916f;
   font-weight: 600;
-  border-left: 2px solid #6366f1;
+  border-left: 2px solid #d97757;
   padding-left: 8px;
 }
 
@@ -164,12 +164,12 @@ body.gemini-resizing {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+  background: #d97757;
   border: none;
   color: white;
   font-size: 16px;
   cursor: pointer;
-  box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 4px 15px rgba(217, 119, 87, 0.3);
   z-index: 9999;
   display: flex;
   align-items: center;
@@ -179,7 +179,7 @@ body.gemini-resizing {
 
 .gemini-toc-float-btn:hover {
   transform: scale(1.08);
-  box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5);
+  box-shadow: 0 6px 20px rgba(217, 119, 87, 0.5);
 }
 
 /* 큰 팝업 패널 비활성화 */
@@ -279,9 +279,9 @@ body.gemini-resizing {
 }
 
 .gemini-export-btn:hover {
-  background: rgba(99, 102, 241, 0.15);
-  border-color: rgba(99, 102, 241, 0.3);
-  color: #818cf8;
+  background: rgba(217, 119, 87, 0.15);
+  border-color: rgba(217, 119, 87, 0.3);
+  color: #e2916f;
 }
 
 .gemini-export-btn:active {
@@ -720,7 +720,7 @@ body.gemini-resizing {
 }
 
 .gemini-folder-modal-content {
-  background: #1e2233;
+  background: #2a2926;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
   padding: 18px;
@@ -748,7 +748,7 @@ body.gemini-resizing {
 
 .gemini-folder-modal-content input:focus {
   outline: none;
-  border-color: #4a90e2;
+  border-color: #d97757;
 }
 
 .modal-buttons {
@@ -766,7 +766,7 @@ body.gemini-resizing {
 }
 
 .gemini-folder-modal-content .btn-primary {
-  background: #4a90e2;
+  background: #d97757;
   color: white;
 }
 
@@ -800,6 +800,8 @@ body.gemini-resizing {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   transition: box-shadow 0.2s ease, width 0.25s ease, border-radius 0.25s ease, padding 0.25s ease;
   box-sizing: border-box;
+  /* pill -> panel 확장은 flex-direction까지 바뀌는 실제 리레이아웃이라 scaleX로 대체 불가; fixed 포지션이라 리플로우가 위젯 서브트리 밖으로 번지지 않게 contain으로 범위만 제한 */
+  contain: layout style;
 }
 
 #gemini-usage-widget.expanded {
@@ -830,19 +832,6 @@ body.gemini-resizing {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-}
-
-.gemini-usage-badge {
-  border: 1px solid #dcdcdc;
-  border-radius: 12px;
-  padding: 1px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  color: #202124;
-  letter-spacing: 0.5px;
-  background: #ffffff;
-  text-transform: uppercase;
-  flex-shrink: 0;
 }
 
 /* 2. Compact View Body */
@@ -974,11 +963,13 @@ body.gemini-resizing {
 }
 
 .gemini-usage-progress-fill {
+  width: 100%;
   height: 100%;
   background-color: #1e8e3e;
   border-radius: 999px;
-  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  width: 0%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .gemini-usage-percent-text {
@@ -1021,11 +1012,13 @@ body.gemini-resizing {
 }
 
 /* 스크롤 부모 컨테이너 충돌 방지를 위해 대화 콘텐츠 및 입력 영역 래퍼에만 안전 지정 */
+/* 2026-08 기준 실측 DOM에서 response-element가 응답 래퍼로 확인되어 추가 (스크롤 컨테이너 자체는 절대 여기 넣지 말 것 - 전체 뷰포트가 좁아짐) */
 .input-area-container,
 .textarea-container,
 div.input-area,
 message-content,
 .message-content,
+response-element,
 .user-query-container,
 .model-response-container,
 div[class*='user-query-container'],
@@ -1045,6 +1038,29 @@ main .chat-view div {
   margin-left: auto !important;
   margin-right: auto !important;
   box-sizing: border-box !important;
+}
+
+/* 새로 마운트된 응답의 안쪽 컨테이너가 부모(response-container, 이미 와이드로 확장됨) 폭까지
+   안 늘어나고 콘텐츠 폭에 맞춰 쪼그라드는 문제 수정 (2026-08 라이브 재현으로 확인:
+   구 응답은 presented-response-container가 1190px인데 신규 응답은 885px + margin-right auto로 붕괴) */
+.presented-response-container,
+.response-container-content,
+.response-content,
+.model-response-text,
+structured-content-container {
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Gemini 자체 코드블록 헤더(.code-block-decoration, 이미 justify-content:space-between)의
+   자식 요소들에 margin-right:auto가 걸려 있어, 코드블록이 와이드로 넓어질수록 복사/다운로드
+   버튼이 오른쪽 끝이 아니라 auto 여백만큼 안쪽 중앙으로 밀려나는 문제 수정 (2026-08 라이브 검증) */
+.code-block-decoration .buttons {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+.code-block-decoration > span {
+  margin-right: 0 !important;
 }
 
 /* 사용자 질문 영역: 오른쪽 정렬 유지 */
@@ -1099,7 +1115,7 @@ model-response span,
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #1e2235;
+  background: #2a2926;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
   padding: 5px 14px;
@@ -1116,7 +1132,7 @@ model-response span,
 
 #gemini-chat-width-bar label {
   font-weight: 600;
-  color: #e2e8f0;
+  color: #e5e2d9;
   display: flex;
   align-items: center;
   gap: 4px;
@@ -1140,33 +1156,33 @@ model-response span,
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #6366f1;
-  box-shadow: 0 0 6px rgba(99, 102, 241, 0.8);
+  background: #d97757;
+  box-shadow: 0 0 6px rgba(217, 119, 87, 0.8);
   cursor: pointer;
   transition: transform 0.15s ease, background-color 0.15s ease;
 }
 
 #gemini-chat-width-range::-webkit-slider-thumb:hover {
   transform: scale(1.25);
-  background: #818cf8;
+  background: #e2916f;
 }
 
 .gemini-width-val-badge {
   font-weight: 700;
-  color: #a5b4fc;
+  color: #e2916f;
   min-width: 48px;
   text-align: center;
-  background: rgba(99, 102, 241, 0.25);
+  background: rgba(217, 119, 87, 0.25);
   padding: 2px 6px;
   border-radius: 6px;
-  border: 1px solid rgba(99, 102, 241, 0.4);
+  border: 1px solid rgba(217, 119, 87, 0.4);
   font-size: 11px;
 }
 
 .gemini-width-preset-btn {
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #cbd5e1;
+  color: #d3cfc2;
   font-size: 10.5px;
   padding: 3px 8px;
   border-radius: 6px;
@@ -1176,9 +1192,9 @@ model-response span,
 }
 
 .gemini-width-preset-btn.active {
-  background: #6366f1;
+  background: #d97757;
   color: #ffffff;
-  border-color: #818cf8;
+  border-color: #e2916f;
 }
 
 /* ==========================================
@@ -1204,24 +1220,18 @@ model-response span,
 }
 
 #gemini-usage-widget[data-theme="dark"] {
-  background: #1e2235 !important;
+  background: #2a2926 !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
-  color: #f1f5f9 !important;
+  color: #f5f4ee !important;
 }
 
 #gemini-usage-widget[data-theme="dark"] .gemini-usage-label {
-  color: #f1f5f9 !important;
+  color: #f5f4ee !important;
 }
 
 #gemini-usage-widget[data-theme="dark"] .gemini-usage-reset-time {
-  color: #94a3b8 !important;
-}
-
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-badge {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: #aba9a0 !important;
 }
 
 #gemini-usage-widget[data-theme="dark"] .gemini-usage-divider {
@@ -1229,7 +1239,7 @@ model-response span,
 }
 
 #gemini-usage-widget[data-theme="dark"] .gemini-usage-btn {
-  color: #cbd5e1 !important;
+  color: #d3cfc2 !important;
 }
 
 #gemini-usage-widget[data-theme="dark"] .gemini-usage-btn:hover {
@@ -1239,9 +1249,9 @@ model-response span,
 
 
 .gemini-width-preset-btn.active {
-  background: #6366f1;
+  background: #d97757;
   color: #ffffff;
-  border-color: #818cf8;
+  border-color: #e2916f;
 }
 
 /* ==========================================
@@ -1254,7 +1264,7 @@ model-response span,
   margin-top: 10px !important;
   margin-bottom: 8px !important;
   padding: 5px 10px !important;
-  background: #1e2235 !important;
+  background: #2a2926 !important;
   border: 1px solid rgba(255, 255, 255, 0.15) !important;
   border-radius: 8px !important;
   width: max-content !important;
@@ -1267,7 +1277,7 @@ model-response span,
 body[data-theme="light"] .gemini-export-btn-container,
 .gemini-export-btn-container[data-theme="light"] {
   background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
+  border: 1.5px solid #d3cfc2 !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
 }
 
@@ -1292,7 +1302,7 @@ body[data-theme="light"] .gemini-export-label,
   gap: 5px !important;
   background: rgba(255, 255, 255, 0.08) !important;
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: #f1f5f9 !important;
+  color: #f5f4ee !important;
   font-size: 11px !important;
   font-weight: 700 !important;
   padding: 4px 10px !important;
@@ -1303,10 +1313,10 @@ body[data-theme="light"] .gemini-export-label,
 }
 
 .gemini-export-btn:hover {
-  background: #6366f1 !important;
+  background: #d97757 !important;
   color: #ffffff !important;
-  border-color: #818cf8 !important;
-  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4) !important;
+  border-color: #e2916f !important;
+  box-shadow: 0 2px 8px rgba(217, 119, 87, 0.4) !important;
 }
 
 .gemini-export-btn:disabled {
@@ -1314,28 +1324,28 @@ body[data-theme="light"] .gemini-export-label,
   cursor: not-allowed !important;
   background: rgba(255, 255, 255, 0.05) !important;
   border-color: rgba(255, 255, 255, 0.1) !important;
-  color: #94a3b8 !important;
+  color: #aba9a0 !important;
 }
 
 /* 라이트 모드 버튼 및 비활성화 상태 보정 (글자 안 보이는 버그 완치) */
 body[data-theme="light"] .gemini-export-btn,
 .gemini-export-btn-container[data-theme="light"] .gemini-export-btn {
-  background: #f1f5f9 !important;
-  border: 1.5px solid #cbd5e1 !important;
-  color: #1e293b !important;
+  background: #f5f4ee !important;
+  border: 1.5px solid #d3cfc2 !important;
+  color: #1f1e1d !important;
 }
 
 body[data-theme="light"] .gemini-export-btn:hover,
 .gemini-export-btn-container[data-theme="light"] .gemini-export-btn:hover {
-  background: #6366f1 !important;
-  border-color: #4f46e5 !important;
+  background: #d97757 !important;
+  border-color: #a94f30 !important;
   color: #ffffff !important;
 }
 
 body[data-theme="light"] .gemini-export-btn:disabled,
 .gemini-export-btn-container[data-theme="light"] .gemini-export-btn:disabled {
-  background: #e2e8f0 !important;
-  border-color: #cbd5e1 !important;
+  background: #e5e2d9 !important;
+  border-color: #d3cfc2 !important;
   color: #64748b !important;
   opacity: 0.8 !important;
 }
@@ -1383,20 +1393,20 @@ body[data-theme="light"] .gemini-export-btn:disabled,
 .gemini-export-modal-card {
   width: 420px;
   max-width: 90vw;
-  background: #1e2235;
+  background: #2a2926;
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  color: #f1f5f9;
+  color: #f5f4ee;
 }
 
 body[data-theme="light"] .gemini-export-modal-card,
 .gemini-export-modal-card[data-theme="light"] {
   background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  color: #0f172a;
+  border: 1.5px solid #d3cfc2;
+  color: #1f1e1d;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
 }
 
@@ -1411,7 +1421,7 @@ body[data-theme="light"] .gemini-export-modal-card,
 
 body[data-theme="light"] .gemini-modal-header,
 .gemini-export-modal-card[data-theme="light"] .gemini-modal-header {
-  border-bottom-color: #e2e8f0;
+  border-bottom-color: #e5e2d9;
 }
 
 .gemini-modal-header h3 {
@@ -1423,7 +1433,7 @@ body[data-theme="light"] .gemini-modal-header,
 .gemini-modal-close-btn {
   background: transparent;
   border: none;
-  color: #94a3b8;
+  color: #aba9a0;
   font-size: 20px;
   cursor: pointer;
   line-height: 1;
@@ -1456,19 +1466,19 @@ body[data-theme="light"] .gemini-modal-header,
 
 body[data-theme="light"] .gemini-option-card,
 .gemini-export-modal-card[data-theme="light"] .gemini-option-card {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: #f1efe9;
+  border-color: #d3cfc2;
 }
 
 .gemini-option-card:hover {
-  border-color: #6366f1 !important;
-  background: rgba(99, 102, 241, 0.15) !important;
+  border-color: #d97757 !important;
+  background: rgba(217, 119, 87, 0.15) !important;
   transform: translateY(-2px);
 }
 
 body[data-theme="light"] .gemini-option-card:hover {
-  background: #f1f5f9 !important;
-  border-color: #6366f1 !important;
+  background: #f5f4ee !important;
+  border-color: #d97757 !important;
 }
 
 .gemini-option-card .icon {
@@ -1488,7 +1498,7 @@ body[data-theme="light"] .gemini-option-card:hover {
 
 .gemini-option-card .desc {
   font-size: 11px;
-  color: #94a3b8;
+  color: #aba9a0;
 }
 
 body[data-theme="light"] .gemini-option-card .desc {

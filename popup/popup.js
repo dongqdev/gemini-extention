@@ -20,15 +20,11 @@ document.addEventListener("DOMContentLoaded", () => {
   function loadUsageStats() {
     chrome.storage.local.get(["usageFetchedData"], (result) => {
       const data = result.usageFetchedData || {
-        plan: "PRO",
         current: "14%",
         weekly: "3%",
         currentReset: "오후 7:23에 초기화",
         weeklyReset: "7월 29일 오전 10:23에 초기화"
       };
-
-      const planBadge = document.getElementById("plan-badge");
-      if (planBadge && data.plan) planBadge.innerText = data.plan;
 
       if (currentUsageVal) currentUsageVal.innerHTML = data.current || "14%";
       if (weeklyUsageVal) weeklyUsageVal.innerHTML = data.weekly || "3%";
@@ -40,8 +36,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const currentNum = parseInt((data.current || "14%").replace("%", ""), 10) || 14;
       const weeklyNum = parseInt((data.weekly || "3%").replace("%", ""), 10) || 3;
 
-      if (currentProgress) currentProgress.style.width = `${Math.min(100, Math.max(0, currentNum))}%`;
-      if (weeklyProgress) weeklyProgress.style.width = `${Math.min(100, Math.max(0, weeklyNum))}%`;
+      if (currentProgress) currentProgress.style.transform = `scaleX(${Math.min(100, Math.max(0, currentNum)) / 100})`;
+      if (weeklyProgress) weeklyProgress.style.transform = `scaleX(${Math.min(100, Math.max(0, weeklyNum)) / 100})`;
     });
 
     // 팝업 클릭(열림) 시마다 백그라운드에 최우선 실시간 동기화 요청
@@ -336,7 +332,7 @@ ${chatsText}`;
   });
 
   // 7. 테마 설정 (시스템 / 다크 / 라이트)
-  const themeBtns = document.querySelectorAll("#theme-toggle-group .theme-btn");
+  const themeBtns = document.querySelectorAll("#theme-toggle-group .segmented-btn");
 
   function applyPopupTheme(themeSetting) {
     let activeTheme = themeSetting;
@@ -347,11 +343,9 @@ ${chatsText}`;
     document.body.setAttribute("data-theme", activeTheme);
 
     themeBtns.forEach((btn) => {
-      if (btn.getAttribute("data-theme") === themeSetting) {
-        btn.classList.add("active");
-      } else {
-        btn.classList.remove("active");
-      }
+      const isActive = btn.getAttribute("data-theme") === themeSetting;
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-checked", String(isActive));
     });
 
     chrome.storage.local.set({ themeSetting: themeSetting });

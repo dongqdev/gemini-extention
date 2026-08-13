@@ -1805,7 +1805,6 @@ function extractUsageFromDOM() {
     if (!hasUsageIndicator) return null;
 
     const usageInfo = parseUsageText(fullText, {
-      plan: "PRO",
       current: "14%",
       weekly: "3%",
       currentReset: "오후 7:23에 초기화",
@@ -1826,7 +1825,6 @@ function fetchGeminiUsage(callback, forceFetch = false) {
   // 0. 스토리지에 저장되어 있던 소중한 유효 최신 데이터를 먼저 불러옴 (1% 튕김 원천 방지!)
   safeStorageLocalGet(["usageFetchedData"], (storageRes) => {
     const savedData = storageRes.usageFetchedData || {
-      plan: "PRO",
       current: "14%",
       weekly: "3%",
       currentReset: "오후 7:23에 초기화",
@@ -1871,8 +1869,6 @@ function setupUsageFloatingWidget() {
   widget.innerHTML = `
     <!-- Header -->
     <div class="gemini-usage-header">
-      <div class="gemini-usage-badge" id="gemini-usage-badge">PRO</div>
-      
       <!-- Compact View Body -->
       <div class="gemini-usage-compact-body">
         <div class="gemini-usage-item">Current: <span class="val" id="gemini-usage-current-compact">1%</span></div>
@@ -1905,7 +1901,7 @@ function setupUsageFloatingWidget() {
         </div>
         <div class="gemini-usage-row-bottom">
           <div class="gemini-usage-progress-bar">
-            <div class="gemini-usage-progress-fill" id="gemini-usage-current-bar" style="width: 1%;"></div>
+            <div class="gemini-usage-progress-fill" id="gemini-usage-current-bar" style="transform: scaleX(0.01);"></div>
           </div>
           <span class="gemini-usage-percent-text" id="gemini-usage-current-expanded">1%</span>
         </div>
@@ -1919,7 +1915,7 @@ function setupUsageFloatingWidget() {
         </div>
         <div class="gemini-usage-row-bottom">
           <div class="gemini-usage-progress-bar">
-            <div class="gemini-usage-progress-fill" id="gemini-usage-weekly-bar" style="width: 3%;"></div>
+            <div class="gemini-usage-progress-fill" id="gemini-usage-weekly-bar" style="transform: scaleX(0.03);"></div>
           </div>
           <span class="gemini-usage-percent-text" id="gemini-usage-weekly-expanded">3%</span>
         </div>
@@ -1992,13 +1988,8 @@ function setupUsageFloatingWidget() {
   globalRefreshUsageFn = refreshUsageData;
   globalRefreshUsageWidgetUI = updateUsageUI;
 
-  // 초기 로드 시 동기화
+  // 초기 로드 시 동기화 (이후로는 새로고침 버튼 또는 프롬프트 전송 시에만 갱신)
   refreshUsageData();
-
-  // 1분 주기 자동 동기화 타이머
-  setInterval(() => {
-    refreshUsageData();
-  }, 60000);
 
   // 1. 드래그 앤 드롭 핸들러
   let isDragging = false;
@@ -2109,7 +2100,6 @@ function setupUsageFloatingWidget() {
 
   function updateUsageUI(data) {
     if (!data) return;
-    const badgeEl = document.getElementById("gemini-usage-badge");
     const compactCurrentEl = document.getElementById("gemini-usage-current-compact");
     const compactWeeklyEl = document.getElementById("gemini-usage-weekly-compact");
 
@@ -2120,8 +2110,6 @@ function setupUsageFloatingWidget() {
 
     const currentResetEl = document.getElementById("gemini-usage-current-reset");
     const weeklyResetEl = document.getElementById("gemini-usage-weekly-reset");
-
-    if (badgeEl && data.plan) badgeEl.innerText = data.plan;
 
     // Compact Mode UI
     if (compactCurrentEl && data.current) compactCurrentEl.innerText = data.current;
@@ -2137,11 +2125,11 @@ function setupUsageFloatingWidget() {
     // Progress Bar Fill Width
     if (currentBarEl && data.current) {
       const num = parseInt(data.current.replace("%", ""), 10) || 0;
-      currentBarEl.style.width = `${Math.min(100, Math.max(0, num))}%`;
+      currentBarEl.style.transform = `scaleX(${Math.min(100, Math.max(0, num)) / 100})`;
     }
     if (weeklyBarEl && data.weekly) {
       const num = parseInt(data.weekly.replace("%", ""), 10) || 0;
-      weeklyBarEl.style.width = `${Math.min(100, Math.max(0, num))}%`;
+      weeklyBarEl.style.transform = `scaleX(${Math.min(100, Math.max(0, num)) / 100})`;
     }
   }
 }
@@ -2252,7 +2240,6 @@ function performIframeUsageFetch(sendResponse) {
           
           safeStorageLocalGet(["usageFetchedData"], (result) => {
             const savedData = result.usageFetchedData || {
-              plan: "PRO",
               current: "14%",
               weekly: "3%",
               currentReset: "오후 7:23에 초기화",
@@ -2265,7 +2252,6 @@ function performIframeUsageFetch(sendResponse) {
             };
 
             const parsed = {
-              plan: savedData.plan || "PRO",
               current: cleanNum(currentVal) || savedData.current,
               weekly: cleanNum(weeklyVal) || savedData.weekly,
               currentReset: savedData.currentReset,
@@ -2294,7 +2280,6 @@ function performIframeUsageFetch(sendResponse) {
           
           safeStorageLocalGet(["usageFetchedData"], (result) => {
             const savedData = result.usageFetchedData || {
-              plan: "PRO",
               current: "14%",
               weekly: "3%",
               currentReset: "오후 7:23에 초기화",
@@ -2391,7 +2376,6 @@ function performDirectUsageScrape(sendResponse) {
         
         safeStorageLocalGet(["usageFetchedData"], (result) => {
           const savedData = result.usageFetchedData || {
-            plan: "PRO",
             current: "14%",
             weekly: "3%",
             currentReset: "오후 7:23에 초기화",
@@ -2404,7 +2388,6 @@ function performDirectUsageScrape(sendResponse) {
           };
 
           const parsed = {
-            plan: savedData.plan || "PRO",
             current: cleanNum(currentVal) || savedData.current,
             weekly: cleanNum(weeklyVal) || savedData.weekly,
             currentReset: savedData.currentReset,

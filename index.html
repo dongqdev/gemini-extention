@@ -7,6 +7,7 @@
   <title>Gemini Extension - 제미나이 대화 폴더 & 사용량 헬퍼</title>
   <meta name="description"
     content="Google Gemini 대화 폴더 분류, 실시간 사용량 리밋 트래킹, 0초 마크다운/JSON 내보내기, 테마 및 대화창 폭 컨트롤을 지원하는 스마트 크롬 확장 프로그램">
+  <link rel="icon" type="image/png" href="icons/icon128.png">
 
   <!-- Open Graph / SEO -->
   <meta property="og:type" content="website">
@@ -18,21 +19,27 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap"
     rel="stylesheet">
 
   <style>
     :root {
-      --bg-dark: #090d16;
-      --bg-card: rgba(21, 28, 44, 0.7);
-      --bg-card-hover: rgba(30, 41, 64, 0.85);
-      --border-color: rgba(255, 255, 255, 0.1);
-      --border-highlight: rgba(99, 102, 241, 0.5);
-      --primary: #6366f1;
-      --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-cyan: #06b6d4;
+      --bg: #1f1e1d;
+      --surface: #2a2926;
+      --surface-hover: #343330;
+      --border: rgba(245, 244, 238, 0.09);
+      --border-strong: rgba(245, 244, 238, 0.16);
+
+      --text: #f5f4ee;
+      --text-muted: #aba9a0;
+      --text-subtle: #7a786f;
+
+      --accent: #d97757;
+      --accent-strong: #e2916f;
+      --accent-wash: rgba(217, 119, 87, 0.14);
+
+      --font-display: 'Outfit', 'Noto Sans KR', sans-serif;
+      --font-body: 'Manrope', 'Noto Sans KR', sans-serif;
     }
 
     * {
@@ -41,214 +48,229 @@
       padding: 0;
     }
 
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.6;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 85% 85%, rgba(217, 70, 239, 0.12) 0%, transparent 40%);
-      background-attachment: fixed;
+    html {
+      scroll-behavior: smooth;
     }
 
-    /* Container */
+    body {
+      font-family: var(--font-body);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--accent-wash);
+      color: var(--text);
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 8px;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-strong);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
     .container {
-      max-width: 1200px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 0 24px;
     }
 
-    /* Header */
-    header {
+    /* Nav */
+    header.site-nav {
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      background: rgba(9, 13, 22, 0.8);
-      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 8, 12, 0.78);
+      border-bottom: 1px solid var(--border);
     }
 
     .nav-wrapper {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 72px;
+      height: 68px;
     }
 
-    .logo-group {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-decoration: none;
-      color: var(--text-main);
+      color: var(--text);
     }
 
-    .logo-img {
-      width: 36px;
-      height: 36px;
-      border-radius: 8px;
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
     }
 
-    .logo-text {
-      font-family: 'Outfit', sans-serif;
-      font-size: 20px;
-      font-weight: 800;
-      background: var(--primary-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .nav-links {
       display: flex;
-      gap: 32px;
+      gap: 30px;
       list-style: none;
     }
 
     .nav-links a {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 500;
-      transition: color 0.2s;
+      transition: color 0.15s ease;
     }
 
     .nav-links a:hover {
-      color: var(--text-main);
+      color: var(--text);
     }
 
-    .btn-cta {
+    .btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: var(--primary-gradient);
-      color: #ffffff;
-      padding: 10px 22px;
-      border-radius: 99px;
-      font-weight: 700;
+      font-family: var(--font-body);
+      font-weight: 600;
       font-size: 14px;
       text-decoration: none;
-      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.4);
-      transition: all 0.3s ease;
       border: none;
       cursor: pointer;
+      border-radius: 10px;
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-cta:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 28px rgba(99, 102, 241, 0.6);
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 20px;
     }
 
-    /* Hero Section */
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 9px 19px;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent-wash);
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Hero */
     .hero {
-      padding: 100px 0 60px;
+      padding: 88px 0 40px;
       text-align: center;
-      position: relative;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(99, 102, 241, 0.12);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      color: #a5b4fc;
-      padding: 6px 16px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 24px;
     }
 
     .hero-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 52px;
-      font-weight: 800;
-      line-height: 1.15;
-      margin-bottom: 20px;
-      letter-spacing: -1px;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 5vw, 54px);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      max-width: 760px;
+      margin: 0 auto 22px;
+      text-wrap: balance;
     }
 
-    .hero-title span {
-      background: var(--primary-gradient);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .hero-title em {
+      font-style: normal;
+      color: var(--accent-strong);
     }
 
     .hero-desc {
-      font-size: 18px;
+      font-size: 17px;
       color: var(--text-muted);
-      max-width: 680px;
-      margin: 0 auto 36px;
-      font-weight: 400;
+      max-width: 600px;
+      margin: 0 auto 34px;
+      text-wrap: balance;
     }
 
-    .hero-buttons {
+    .hero-actions {
       display: flex;
-      gap: 16px;
+      gap: 12px;
       justify-content: center;
-      margin-bottom: 60px;
+      margin-bottom: 16px;
     }
 
-    .btn-secondary {
+    .hero-meta {
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      margin-bottom: 56px;
+    }
+
+    /* Preview frame */
+    .preview-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .preview-bar-url {
+      font-family: var(--font-body);
+      font-size: 12px;
+      color: var(--text-subtle);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 12px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-      padding: 12px 24px;
-      border-radius: 99px;
-      font-weight: 600;
-      font-size: 15px;
-      text-decoration: none;
-      transition: all 0.2s;
+      gap: 6px;
     }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.25);
-    }
-
-    /* App Preview Frame */
-    .preview-frame {
-      background: #1e293b;
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
-      overflow: hidden;
-      max-width: 1000px;
-      margin: 0 auto;
-      position: relative;
-    }
-
-    .preview-header {
-      background: #0f172a;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
-    .dot-red {
-      background: #ff5f56;
-    }
-
-    .dot-yellow {
-      background: #ffbd2e;
-    }
-
-    .dot-green {
-      background: #27c93f;
+    .preview-bar-url svg {
+      width: 11px;
+      height: 11px;
+      color: var(--text-subtle);
     }
 
     .preview-img {
@@ -257,177 +279,226 @@
       display: block;
     }
 
-    /* Features Grid */
-    .features {
-      padding: 100px 0;
-    }
-
-    .section-header {
+    /* Section heading */
+    .section-heading {
+      max-width: 560px;
+      margin: 0 auto 64px;
       text-align: center;
-      margin-bottom: 60px;
     }
 
-    .section-title {
-      font-family: 'Outfit', sans-serif;
-      font-size: 36px;
-      font-weight: 800;
+    .section-heading h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3.4vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.015em;
       margin-bottom: 12px;
     }
 
-    .section-subtitle {
+    .section-heading p {
       color: var(--text-muted);
-      font-size: 16px;
+      font-size: 15.5px;
     }
 
-    .grid {
+    /* Showcase (alternating feature rows) */
+    .showcase {
+      padding: 100px 0;
+    }
+
+    .feature-row {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 24px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 32px 24px;
-      backdrop-filter: blur(12px);
-      transition: all 0.3s ease;
-    }
-
-    .card:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-highlight);
-      transform: translateY(-4px);
-    }
-
-    .icon-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: rgba(99, 102, 241, 0.15);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      display: flex;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
       align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      margin-bottom: 20px;
+      padding: 56px 0;
     }
 
-    .card-title {
-      font-size: 19px;
+    .feature-row + .feature-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .feature-row:nth-child(even) .feature-visual {
+      order: 2;
+    }
+
+    .feature-index {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-strong);
+      letter-spacing: 0.02em;
+      margin-bottom: 14px;
+    }
+
+    .feature-copy h3 {
+      font-family: var(--font-display);
+      font-size: 25px;
       font-weight: 700;
-      margin-bottom: 10px;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
     }
 
-    .card-desc {
+    .feature-copy p {
       color: var(--text-muted);
-      font-size: 14.5px;
-      line-height: 1.6;
+      font-size: 15px;
+      max-width: 42ch;
     }
 
-    /* Gallery Showcase */
-    .gallery {
-      padding: 60px 0 100px;
-    }
-
-    .gallery-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 24px;
-    }
-
-    .gallery-item {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
+    .feature-visual {
+      border-radius: 14px;
       overflow: hidden;
-      transition: transform 0.3s;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: 0 24px 50px -24px rgba(0, 0, 0, 0.5);
     }
 
-    .gallery-item:hover {
-      transform: scale(1.02);
-      border-color: var(--primary);
-    }
-
-    .gallery-img {
+    .feature-visual img {
       width: 100%;
       height: auto;
       display: block;
     }
 
-    .gallery-caption {
-      padding: 16px 20px;
-      font-weight: 600;
-      font-size: 15px;
-      background: rgba(15, 23, 42, 0.6);
-      text-align: center;
+    /* Export mock (no product screenshot exists for this feature) */
+    .export-mock {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    /* Install Steps */
+    .export-mock-line {
+      height: 9px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .export-mock-line.short {
+      width: 55%;
+    }
+
+    .export-mock-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .export-chip {
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text);
+      background: var(--bg-sunken, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 6px 12px;
+    }
+
+    .export-chip.is-accent {
+      background: var(--accent);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* Install steps */
     .install {
-      background: rgba(15, 23, 42, 0.6);
-      border-top: 1px solid var(--border-color);
-      border-bottom: 1px solid var(--border-color);
-      padding: 80px 0;
+      background: rgba(255, 255, 255, 0.015);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 100px 0;
     }
 
     .steps-list {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 32px;
-      margin-top: 40px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 36px;
+      max-width: 920px;
+      margin: 0 auto;
     }
 
     .step-item {
       display: flex;
-      gap: 16px;
+      flex-direction: column;
+      gap: 14px;
     }
 
     .step-number {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: var(--primary-gradient);
-      color: #fff;
-      font-weight: 800;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-strong);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
     }
 
     .step-content h4 {
-      font-size: 17px;
+      font-size: 15.5px;
       font-weight: 700;
       margin-bottom: 6px;
     }
 
     .step-content p {
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13.5px;
+    }
+
+    .step-content code {
+      font-family: 'SFMono-Regular', Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 6px;
     }
 
     /* Footer */
-    footer {
-      padding: 40px 0;
+    footer.site-footer {
+      padding: 48px 0;
       text-align: center;
+      color: var(--text-subtle);
+      font-size: 13px;
+    }
+
+    footer.site-footer a {
       color: var(--text-muted);
-      font-size: 14px;
-      border-top: 1px solid var(--border-color);
+      text-decoration: none;
+    }
+
+    footer.site-footer a:hover {
+      color: var(--text);
     }
 
     /* Responsive */
-    @media (max-width: 768px) {
-      .hero-title {
-        font-size: 36px;
-      }
-
+    @media (max-width: 860px) {
       .nav-links {
         display: none;
       }
 
-      .hero-buttons {
-        flex-direction: column;
+      .feature-row {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        padding: 40px 0;
+      }
+
+      .feature-row:nth-child(even) .feature-visual {
+        order: 0;
+      }
+
+      .steps-list {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 56px 0 32px;
+      }
+
+      .showcase,
+      .install {
+        padding: 64px 0;
       }
     }
   </style>
@@ -435,172 +506,151 @@
 
 <body>
 
-  <!-- Header -->
-  <header>
+  <header class="site-nav">
     <div class="container nav-wrapper">
-      <a href="#" class="logo-group">
-        <img src="icons/icon.png" alt="Gemini Helper Logo" class="logo-img">
-        <span class="logo-text">Gemini Extension</span>
+      <a href="#" class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M10 4.2H4.6C3.7 4.2 3 4.9 3 5.8L2.9 17.9c0 .9.7 1.6 1.6 1.6h14.9c.9 0 1.6-.7 1.6-1.6V8c0-.9-.7-1.6-1.6-1.6h-7.6l-1.8-2.2z" fill="#d97757"/>
+          <circle cx="18.5" cy="18.2" r="4.6" fill="#1f1e1d"/>
+          <circle cx="18.5" cy="18.2" r="3.3" fill="none" stroke="#f5f4ee" stroke-width="1.4"/>
+          <path d="M18.5 13.9v.9M18.5 21.6v.9M22.5 18.2h-.9M15.4 18.2h-.9M21.3 15.4l-.65.65M16.35 20.15l-.65.65M21.3 21l-.65-.65M16.35 16.25l-.65-.65" stroke="#f5f4ee" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Gemini Extension</span>
       </a>
       <ul class="nav-links">
         <li><a href="#features">핵심 기능</a></li>
-        <li><a href="#showcase">스크린샷</a></li>
         <li><a href="#install">설치 방법</a></li>
       </ul>
-      <a href="https://github.com/dongqdev/gemini-extension/" target="_blank" class="btn-cta">
-        <span>Chrome에 추가하기</span>
-        <span>→</span>
+      <a href="https://github.com/dongqdev/gemini-extension/" target="_blank" rel="noopener" class="btn btn-primary">
+        GitHub에서 다운로드
       </a>
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section class="hero">
-    <div class="container">
-      <div class="hero-badge">
-        <span>✨ Chrome Extension Manifest V3 지원</span>
-      </div>
-      <h1 class="hero-title">
-        Gemini 대화 관리를 위한<br>
-        <span>가장 스마트한 올인원 헬퍼</span>
-      </h1>
-      <p class="hero-desc">
-        대화 폴더 분류부터 실시간 사용량 트래킹, 0초 마크다운/JSON 내보내기,<br>
-        테마 및 대화창 폭 컨트롤까지 하나의 크롬 확장 프로그램으로 경험해 보세요.
-      </p>
-      <div class="hero-buttons">
-        <a href="#install" class="btn-cta" style="padding: 14px 32px; font-size: 16px;">
-          지금 무료로 시작하기
-        </a>
-        <a href="https://github.com/dongqdev/gemini-extension/" target="_blank" class="btn-secondary">
-          🐙 GitHub 저장소 둘러보기
-        </a>
-      </div>
-
-      <!-- Main App Preview Image -->
-      <div class="preview-frame" style="margin-top: 40px;">
-        <div class="preview-header">
-          <div class="dot dot-red"></div>
-          <div class="dot dot-yellow"></div>
-          <div class="dot dot-green"></div>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">Gemini 대화를 <em>정리하고</em>, 사용량을 <em>지켜보는</em> 방법</h1>
+        <p class="hero-desc">
+          대화를 폴더로 분류하고, 사용량 한도를 실시간으로 확인하고, 답변을 즉시 내보내세요.
+          하나의 크롬 확장 프로그램으로 충분합니다.
+        </p>
+        <div class="hero-actions">
+          <a href="#install" class="btn btn-primary">지금 설치하기</a>
+          <a href="https://github.com/dongqdev/gemini-extension/" target="_blank" rel="noopener" class="btn btn-ghost">
+            GitHub 저장소
+          </a>
         </div>
-        <img src="images/app5.png" alt="Gemini Helper Preview" class="preview-img">
-      </div>
-    </div>
-  </section>
+        <p class="hero-meta">Manifest V3 · MIT License · 무료</p>
 
-  <!-- Features Section -->
-  <section class="features" id="features">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">스마트한 4가지 핵심 기능</h2>
-        <p class="section-subtitle">생산성을 극대화해 줄 차세대 제미나이 헬퍼의 독보적인 기능들을 소개합니다.</p>
-      </div>
-
-      <div class="grid">
-        <!-- Feature 1 -->
-        <div class="card">
-          <div class="icon-box">📂</div>
-          <h3 class="card-title">스마트 대화 폴더 관리</h3>
-          <p class="card-desc">
-            수많은 대화를 주제별/프로젝트별 폴더로 깔끔하게 정리하세요. Chrome Sync 연동으로 어디서나 동기화됩니다.
-          </p>
-        </div>
-
-        <!-- Feature 2 -->
-        <div class="card">
-          <div class="icon-box">📊</div>
-          <h3 class="card-title">실시간 사용량 트래커</h3>
-          <p class="card-desc">
-            Gemini Plan 정보, 현재 사용량 %, 주간 한도 및 리셋 남은 시간을 드래그 가능한 Floating Widget으로 확인하세요.
-          </p>
-        </div>
-
-        <!-- Feature 3 -->
-        <div class="card">
-          <div class="icon-box">⚡</div>
-          <h3 class="card-title">Instant 0초 내보내기</h3>
-          <p class="card-desc">
-            답변을 0초 만에 찰나 추출! 마크다운(.md) 문서 저장 및 표준 JSON 구조 데이터 다운로드를 즉시 지원합니다.
-          </p>
-        </div>
-
-        <!-- Feature 4 -->
-        <div class="card">
-          <div class="icon-box">🎨</div>
-          <h3 class="card-title">테마 연동 & 대화창 폭 조절</h3>
-          <p class="card-desc">
-            크롬 시스템/다크/라이트 테마 자동 맞춤과 채팅창 폭(750px ~ 100% Wide) 슬라이더로 쾌적한 화면을 만드세요.
-          </p>
+        <div class="preview-frame">
+          <div class="preview-bar">
+            <span class="preview-bar-url">
+              <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.5 2 3.5v3c0 2.5 1.7 4.3 4 5 2.3-.7 4-2.5 4-5v-3L6 1.5Z" stroke="currentColor" stroke-width="1"/></svg>
+              gemini.google.com
+            </span>
+          </div>
+          <img src="images/app5.png" alt="Gemini 대화 화면에 적용된 폴더 사이드바와 사용량 위젯" class="preview-img">
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Gallery Section -->
-  <section class="gallery" id="showcase">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">실제 대화 화면 적용 갤러리</h2>
-        <p class="section-subtitle">Gemini 화면에 자연스럽게 녹아드는 직관적인 사용자 경험</p>
-      </div>
-
-      <div class="gallery-grid">
-        <div class="gallery-item">
-          <img src="images/app1.png" alt="대화 관리 및 트래커" class="gallery-img">
-          <div class="gallery-caption">📂 폴더 관리 & 실시간 Floating 사용량 캡슐</div>
+    <section class="showcase" id="features">
+      <div class="container">
+        <div class="section-heading">
+          <h2>대화가 많아질수록 진가를 발휘합니다</h2>
+          <p>필요한 기능만 담아, 실제로 매일 쓰게 되는 확장 프로그램입니다.</p>
         </div>
-        <div class="gallery-item">
-          <img src="images/app2.png" alt="내보내기 캡슐" class="gallery-img">
-          <div class="gallery-caption">⚡ 답변 하단 Instant Export (MD | JSON)</div>
-        </div>
-        <div class="gallery-item">
-          <img src="images/app3.png" alt="팝업 설정 컨트롤러" class="gallery-img">
-          <div class="gallery-caption">🎨 팝업 테마 선택 및 채팅 폭 조절 슬라이더</div>
-        </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- Install Steps Section -->
-  <section class="install" id="install">
-    <div class="container">
-      <div class="section-header">
-        <h2 class="section-title">3초 만에 시작하는 간단한 설치 방법</h2>
-        <p class="section-subtitle">개발자 모드를 통해 손쉽게 크롬에 확장 프로그램을 등록할 수 있습니다.</p>
-      </div>
-
-      <div class="steps-list">
-        <div class="step-item">
-          <div class="step-number">1</div>
-          <div class="step-content">
-            <h4>GitHub Releases에서 최신 zip 다운로드</h4>
-            <p>GitHub Releases 페이지에서 자동으로 빌드된 최신 <code>gemini-extension.zip</code> 압축 파일을 바로 다운로드하고 압축을 해제합니다.</p>
+        <div class="feature-row">
+          <div class="feature-copy">
+            <p class="feature-index">폴더 관리</p>
+            <h3>주제별로 대화를 정돈하세요</h3>
+            <p>업무, 공부, 프로젝트별로 폴더를 만들고 대화를 배치하세요. Chrome Sync로 자동 동기화되어 어느 기기에서나 동일한 구조를 유지합니다.</p>
+          </div>
+          <div class="feature-visual">
+            <img src="images/app3.png" alt="Gemini 사이드바에 추가된 폴더 트리와 색상 태그 메뉴">
           </div>
         </div>
-        <div class="step-item">
-          <div class="step-number">2</div>
-          <div class="step-content">
-            <h4>Chrome 확장 프로그램 모드 켜기</h4>
-            <p>크롬 주소창에 <code>chrome://extensions</code> 입력 후 우측 상단 '개발자 모드'를 활성화합니다.</p>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <p class="feature-index">사용량 트래커</p>
+            <h3>한도에 다다르기 전에 확인하세요</h3>
+            <p>현재 사용량과 주간 한도, 리셋까지 남은 시간을 드래그 가능한 캡슐로 보여줍니다. 새로고침 버튼을 누르거나 프롬프트를 보내면 즉시 갱신됩니다.</p>
+          </div>
+          <div class="feature-visual">
+            <img src="images/app4-widget.png" alt="Gemini 화면에 떠 있는 실시간 사용량 캡슐">
           </div>
         </div>
-        <div class="step-item">
-          <div class="step-number">3</div>
-          <div class="step-content">
-            <h4>압축해제된 확장 프로그램 로드</h4>
-            <p>'압축해제된 확장 프로그램을 로드합니다'를 클릭하고 폴더를 선택하면 설치 완료!</p>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <p class="feature-index">즉시 내보내기</p>
+            <h3>답변을 그대로 저장하세요</h3>
+            <p>각 답변 아래 나타나는 버튼으로 마크다운 파일이나 질문·답변이 모두 담긴 JSON을 즉시 다운로드합니다. 코드 블록도 그대로 보존됩니다.</p>
+          </div>
+          <div class="feature-visual export-mock">
+            <div class="export-mock-line" style="width: 88%"></div>
+            <div class="export-mock-line" style="width: 96%"></div>
+            <div class="export-mock-line short"></div>
+            <div class="export-mock-btns">
+              <span class="export-chip is-accent">MD</span>
+              <span class="export-chip">JSON</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <p class="feature-index">테마 &amp; 화면 폭</p>
+            <h3>내 화면에 맞게 다듬으세요</h3>
+            <p>시스템, 다크, 라이트 테마를 선택하면 팝업과 Gemini 화면 전체에 동시에 적용됩니다. 대화창 폭도 750px부터 전체 너비까지 자유롭게 조절할 수 있습니다.</p>
+          </div>
+          <div class="feature-visual">
+            <img src="images/app1.png" alt="확장 프로그램 팝업의 테마 및 대화창 폭 설정 화면">
           </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Footer -->
-  <footer>
+    <section class="install" id="install">
+      <div class="container">
+        <div class="section-heading">
+          <h2>설치까지 3단계</h2>
+          <p>개발자 모드로 간단히 등록할 수 있습니다.</p>
+        </div>
+
+        <div class="steps-list">
+          <div class="step-item">
+            <span class="step-number">1</span>
+            <div class="step-content">
+              <h4>파일 내려받기</h4>
+              <p><a href="https://github.com/dongqdev/gemini-extension/releases" target="_blank" rel="noopener">GitHub Releases</a>에서 최신 zip을 내려받아 압축을 풀거나, <code>git clone</code>으로 저장소를 내려받습니다.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-number">2</span>
+            <div class="step-content">
+              <h4>개발자 모드 켜기</h4>
+              <p>크롬 주소창에 <code>chrome://extensions</code>를 입력하고, 우측 상단의 개발자 모드를 켭니다.</p>
+            </div>
+          </div>
+          <div class="step-item">
+            <span class="step-number">3</span>
+            <div class="step-content">
+              <h4>압축 해제된 확장 프로그램 로드</h4>
+              <p>‘압축해제된 확장 프로그램을 로드합니다’를 누르고 프로젝트 폴더를 선택하면 완료됩니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
     <div class="container">
-      <p>© 2026 Gemini Extension. Released under the MIT License.</p>
-      <p style="margin-top: 8px; font-size: 13px;">Designed with ❤️ for Google Gemini Users.</p>
+      <p>© 2026 Gemini Extension &middot; <a href="https://github.com/dongqdev/gemini-extension/" target="_blank" rel="noopener">GitHub</a> &middot; MIT License</p>
     </div>
   </footer>
 

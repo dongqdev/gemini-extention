@@ -46,35 +46,36 @@ chrome.runtime.onInstalled.addListener(() => {
     }
   });
 
-  // 10분 주기 사용량 백그라운드 수집 알람 등록
-  chrome.alarms.create("fetchUsageAlarm", { periodInMinutes: 10 });
+  // 15분 주기 사용량 백그라운드 수집 알람 등록 (새로고침/프롬프트 전송 시 즉시 갱신되므로 이건 최후의 안전망)
+  chrome.alarms.create("fetchUsageAlarm", { periodInMinutes: 15 });
   console.log("fetchUsageAlarm registered.");
 
   // 초기 시작 시 강제 1회 수집 시도
   startBackgroundUsageFetch().catch((err) => console.warn("[Background] Initial fetch skipped:", err.message));
 });
 
-// 백그라운드 임시 탭 생명주기 관리 변수
+// 백그라운드 임시 탭/창 생명주기 관리 변수
 let activeUsageFetchTabId = null;
+let activeUsageFetchWindowId = null;
 let isFetchingUsage = false;
 let fetchTimeoutTimer = null;
 let activeUsageFetchCallback = null;
 
 /**
- * 임시 탭 자원 정리 및 닫기
+ * 임시 창(탭 포함) 자원 정리 및 닫기
+ * 탭 대신 화면 밖 좌표의 별도 창으로 열기 때문에, 창을 통째로 닫으면 탭도 함께 정리된다.
  */
-function cleanupFetchTab(targetTabId = null) {
+function cleanupFetchTab() {
   if (fetchTimeoutTimer) {
     clearTimeout(fetchTimeoutTimer);
     fetchTimeoutTimer = null;
   }
-  const tabId = targetTabId || activeUsageFetchTabId;
-  if (tabId !== null) {
-    if (tabId === activeUsageFetchTabId) {
-      activeUsageFetchTabId = null;
-    }
-    chrome.tabs.remove(tabId, () => {
-      // 탭이 이미 수동이나 다른 원인으로 닫혔을 때 발생하는 에러 무시
+  const windowId = activeUsageFetchWindowId;
+  activeUsageFetchTabId = null;
+  activeUsageFetchWindowId = null;
+  if (windowId !== null) {
+    chrome.windows.remove(windowId, () => {
+      // 창이 이미 수동이나 다른 원인으로 닫혔을 때 발생하는 에러 무시
       if (chrome.runtime.lastError) { /* ignore */ }
     });
   }
@@ -115,7 +116,12 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 /**
- * 백그라운드에서 임시 비활성 탭을 생성하여 사용량을 정밀 파싱하고 자동 수거합니다.
+ * 백그라운드에서 화면 밖 좌표의 별도 창을 생성하여 사용량을 정밀 파싱하고 자동 수거합니다.
+ * (탭 대신 이 방식을 쓰는 이유: gemini.google.com은 X-Frame-Options: DENY라
+ * iframe/Offscreen Document로는 로드 자체가 불가능하다 — 콘텐츠 스크립트가 실제
+ * 페이지 DOM을 읽을 수 있어야 하므로 진짜 탭이 필요하지만, 모니터 밖 좌표에 띄워
+ * 사용자 화면·탭 스트립에는 전혀 노출되지 않게 한다. state:'minimized'는 OS에 따라
+ * 최소화 애니메이션이 순간 보일 수 있어 화면 밖 배치가 더 확실하다.)
  */
 async function startBackgroundUsageFetch() {
   if (isFetchingUsage) {
@@ -124,7 +130,7 @@ async function startBackgroundUsageFetch() {
   }
 
   isFetchingUsage = true;
-  console.log("[Background] Starting background tab usage fetch...");
+  console.log("[Background] Starting background off-screen window usage fetch...");
 
   return new Promise((resolve, reject) => {
     activeUsageFetchCallback = (err, data) => {
@@ -135,25 +141,32 @@ async function startBackgroundUsageFetch() {
       }
     };
 
-    chrome.tabs.create(
+    chrome.windows.create(
       {
         url: "https://gemini.google.com/usage?hl=ko",
-        active: false,
-        pinned: true
+        type: "popup",
+        // state:'minimized'는 OS에 따라 최소화되는 순간 창 애니메이션이 잠깐 보일 수 있어
+        // 아예 모니터 밖 좌표에 작게 띄워서 렌더링 자체가 화면 밖에서만 일어나게 함
+        left: -2000,
+        top: -2000,
+        width: 200,
+        height: 200,
+        focused: false
       },
-      (tab) => {
-        if (chrome.runtime.lastError || !tab) {
+      (win) => {
+        if (chrome.runtime.lastError || !win || !win.tabs || !win.tabs[0]) {
           isFetchingUsage = false;
           activeUsageFetchCallback = null;
-          reject(new Error(chrome.runtime.lastError ? chrome.runtime.lastError.message : "Failed to create tab"));
+          reject(new Error(chrome.runtime.lastError ? chrome.runtime.lastError.message : "Failed to create window"));
           return;
         }
-        activeUsageFetchTabId = tab.id;
-        console.log("[Background] Temporary tab created for usage fetch. ID:", tab.id);
+        activeUsageFetchWindowId = win.id;
+        activeUsageFetchTabId = win.tabs[0].id;
+        console.log("[Background] Temporary off-screen window created for usage fetch. windowId:", win.id, "tabId:", activeUsageFetchTabId);
 
         // 15초 타임아웃 방지책
         fetchTimeoutTimer = setTimeout(() => {
-          console.warn("[Background] Scrape process timed out. Closing temporary tab...");
+          console.warn("[Background] Scrape process timed out. Closing temporary window...");
           if (activeUsageFetchCallback) {
             activeUsageFetchCallback(new Error("Scrape process timed out"));
           }
@@ -186,8 +199,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (activeUsageFetchCallback) {
       activeUsageFetchCallback(null, message.data);
     }
-    const closeTabId = (sender && sender.tab && sender.tab.id) ? sender.tab.id : null;
-    cleanupFetchTab(closeTabId);
+    cleanupFetchTab();
     return false;
   }
 
@@ -196,8 +208,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (activeUsageFetchCallback) {
       activeUsageFetchCallback(new Error(message.error));
     }
-    const closeTabId = (sender && sender.tab && sender.tab.id) ? sender.tab.id : null;
-    cleanupFetchTab(closeTabId);
+    cleanupFetchTab();
     return false;
   }
 

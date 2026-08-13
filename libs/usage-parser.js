@@ -87,7 +87,6 @@ function parseUsageText(fullText, fallbackData = {}) {
   }
 
   return {
-    plan: fallbackData.plan || "PRO",
     current: currentVal,
     weekly: weeklyVal,
     currentReset: currentReset,

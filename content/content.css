@@ -1,45 +1,4 @@
-/* content.css - Gemini Extension Content Styles (TOC, Splitter & Sidebar Folders) */
-
-/* ==========================================
-   1. 리사이저 스플리터 드래그바
-   ========================================== */
-.gemini-drag-handle {
-  width: 100%;
-  height: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  cursor: ns-resize;
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: 999;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: background-color 0.2s ease, height 0.2s ease;
-}
-
-.gemini-drag-handle:hover {
-  background-color: rgba(217, 119, 87, 0.4);
-  height: 8px;
-}
-
-.gemini-drag-handle .handle-line {
-  width: 40px;
-  height: 2px;
-  background-color: rgba(255, 255, 255, 0.2);
-  border-radius: 1px;
-  transition: background-color 0.2s ease;
-}
-
-.gemini-drag-handle:hover .handle-line {
-  background-color: rgba(255, 255, 255, 0.6);
-}
-
-body.gemini-resizing {
-  cursor: ns-resize !important;
-  user-select: none !important;
-  -webkit-user-select: none !important;
-}
+/* content.css - Gemini Extension Content Styles (TOC & Sidebar Folders) */
 
 /* ==========================================
    2. 우측 플로팅 TOC 패널
@@ -303,6 +262,12 @@ body.gemini-resizing {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  box-sizing: border-box;
+  /* ponytail: 실제 정확한 폭은 JS(lockSidebarHorizontalScroll)가 매초 측정해서 인라인 style로
+     강제한다 — 중첩된 padding/margin이 몇 겹인지에 따라 달라져서 CSS calc() 매직넘버로는
+     안정적으로 못 맞춤. 이 값은 JS가 아직 못 붙었을 때의 임시 폴백일 뿐. */
+  width: calc(100% - 47px);
+  overflow: hidden;
 }
 
 .gemini-folders-header {
@@ -331,6 +296,9 @@ body.gemini-resizing {
 }
 
 .gemini-folders-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -448,6 +416,7 @@ body.gemini-resizing {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -456,40 +425,29 @@ body.gemini-resizing {
   }
 }
 
-.count-badge {
-  font-size: 11px;
-  font-weight: 500;
-  color: #5f6368 !important;
-  background: rgba(60, 64, 67, 0.08);
-  padding: 1px 6px;
-  border-radius: 10px;
-}
-
-@media (prefers-color-scheme: dark) {
-  .count-badge {
-    color: #9aa0a6 !important;
-    background: rgba(241, 243, 244, 0.1);
-  }
-}
-
 .folder-menu-btn {
   display: flex;
   align-items: center;
   justify-content: center;
   color: #70757a;
-  opacity: 0;
+  /* 항상 보이게: hover로 나타났다 사라지는 방식이 아이콘을 가리는 문제를 만들어서 제거 */
+  opacity: 1;
   padding: 3px;
   border-radius: 50%;
-  transition: opacity 0.15s ease, background 0.15s ease;
-}
-
-.folder-header:hover .folder-menu-btn {
-  opacity: 1;
+  transition: background 0.15s ease;
 }
 
 .folder-menu-btn:hover {
   background: rgba(60, 64, 67, 0.12);
   color: #202124;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* #202124(거의 검정)는 라이트 테마 기준 색이라 다크 테마 배경에서 아이콘이 안 보이게 됨 */
+  .folder-menu-btn:hover {
+    background: rgba(232, 234, 237, 0.12);
+    color: #e8eaed;
+  }
 }
 
 .folder-content {
@@ -505,6 +463,11 @@ body.gemini-resizing {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* 들여쓰기를 padding-left(JS에서 항목별로 지정)로 주기 때문에, border-box + width:100%로
+     들여쓰기가 항상 부모 폭 "안쪽"에서만 일어나게 강제한다(깊은 depth + 활성 볼드체에서
+     버튼이 클리핑 경계 밖으로 밀려나던 문제 방지) */
+  box-sizing: border-box;
+  width: 100%;
   padding: 5px 8px;
   margin-top: 2px;
   margin-bottom: 2px;
@@ -514,7 +477,7 @@ body.gemini-resizing {
 }
 
 .cloned-chat-item:hover {
-  background: rgba(60, 64, 67, 0.08);
+  background: rgba(60, 64, 67, 0.08) !important;
 }
 
 .gemini-native-menu-btn {
@@ -522,20 +485,54 @@ body.gemini-resizing {
   align-items: center;
   justify-content: center;
   color: #70757a;
-  opacity: 0;
+  /* 항상 보이게: hover로 나타났다 사라지는 방식이 아이콘을 가리는 문제를 만들어서 제거 */
+  opacity: 1;
   padding: 2px 4px;
   border-radius: 4px;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease;
   margin-right: 2px;
-}
-
-.cloned-chat-item:hover .gemini-native-menu-btn {
-  opacity: 1;
+  /* depth가 깊어져 남는 폭이 좁아져도 버튼이 찌그러지지 않고 제목 쪽만 줄어들게 */
+  flex-shrink: 0;
 }
 
 .gemini-native-menu-btn:hover {
   background: rgba(60, 64, 67, 0.12);
   color: #202124;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* #202124(거의 검정)는 라이트 테마 기준 색이라 다크 테마 배경에서 아이콘이 안 보이게 됨 */
+  .gemini-native-menu-btn:hover {
+    background: rgba(232, 234, 237, 0.12);
+    color: #e8eaed;
+  }
+}
+
+.remove-chat-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  color: #70757a;
+  opacity: 1;
+  font-size: 14px;
+  line-height: 1;
+  border-radius: 4px;
+  transition: background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.remove-chat-btn:hover {
+  background: rgba(60, 64, 67, 0.12);
+  color: #202124;
+}
+
+@media (prefers-color-scheme: dark) {
+  .remove-chat-btn:hover {
+    background: rgba(232, 234, 237, 0.12);
+    color: #e8eaed;
+  }
 }
 
 .cloned-chat-item.active {
@@ -564,6 +561,7 @@ body.gemini-resizing {
   overflow: hidden;
   text-overflow: ellipsis;
   flex-grow: 1;
+  min-width: 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -1227,6 +1225,10 @@ model-response span,
 }
 
 #gemini-usage-widget[data-theme="dark"] .gemini-usage-label {
+  color: #f5f4ee !important;
+}
+
+#gemini-usage-widget[data-theme="dark"] .gemini-usage-percent-text {
   color: #f5f4ee !important;
 }
 

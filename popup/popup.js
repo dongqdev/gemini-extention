@@ -1,6 +1,21 @@
 // popup.js - Gemini Extension Stats & Backup Manager (Remaining Usage & Clipboard JSON Import/Export)
 
 document.addEventListener("DOMContentLoaded", () => {
+  // 0. i18n: chrome.i18n은 브라우저 UI 언어에 따라 자동으로 ko/en 메시지를 고른다
+  const t = (key, subs) => chrome.i18n.getMessage(key, subs) || key;
+
+  document.documentElement.lang = chrome.i18n.getUILanguage().toLowerCase().startsWith("ko") ? "ko" : "en";
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = t(el.getAttribute("data-i18n"));
+  });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.getAttribute("data-i18n-title"));
+  });
+  document.querySelectorAll("[data-i18n-aria-label]").forEach((el) => {
+    el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria-label")));
+  });
+
   // DOM Elements
   const currentUsageVal = document.getElementById("current-usage");
   const currentProgress = document.getElementById("current-progress");
@@ -22,15 +37,15 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = result.usageFetchedData || {
         current: "14%",
         weekly: "3%",
-        currentReset: "오후 7:23에 초기화",
-        weeklyReset: "7월 29일 오전 10:23에 초기화"
+        currentReset: t("defaultResetToday"),
+        weeklyReset: t("defaultResetWeekly")
       };
 
       if (currentUsageVal) currentUsageVal.innerHTML = data.current || "14%";
       if (weeklyUsageVal) weeklyUsageVal.innerHTML = data.weekly || "3%";
 
-      if (currentUsageSub) currentUsageSub.innerText = data.currentReset || "오후 7:23에 초기화";
-      if (weeklyUsageSub) weeklyUsageSub.innerText = data.weeklyReset || "7월 29일 오전 10:23에 초기화";
+      if (currentUsageSub) currentUsageSub.innerText = data.currentReset || t("defaultResetToday");
+      if (weeklyUsageSub) weeklyUsageSub.innerText = data.weeklyReset || t("defaultResetWeekly");
 
       // 프로그래스 바 비율 시각화
       const currentNum = parseInt((data.current || "14%").replace("%", ""), 10) || 14;
@@ -79,10 +94,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         navigator.clipboard.writeText(jsonString)
           .then(() => {
-            alert("📋 폴더 백업 JSON 데이터가 클립보드에 복사되었습니다!\n원하는 곳이나 메모장에 붙여넣기(Ctrl+V) 하실 수 있습니다.");
+            alert(t("alertExportSuccess"));
           })
           .catch((err) => {
-            alert("클립보드 복사 실패: " + err.message);
+            alert(t("alertClipboardFail", [err.message]));
           });
       });
     });
@@ -91,12 +106,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // 4. JSON 가져오기 (AI 분류 Mappings 및 백업 JSON 모두 스마트 수용!)
   if (btnImportJson) {
     btnImportJson.addEventListener("click", () => {
-      const inputJson = prompt("복사한 AI 분류 결과 또는 백업 JSON 데이터를 여기에 붙여넣으세요 (Ctrl+V):");
+      const inputJson = prompt(t("promptImport"));
       if (inputJson === null) return; // 취소
 
       const trimmed = inputJson.trim();
       if (!trimmed) {
-        alert("⚠️ 붙여넣은 내용이 없습니다.");
+        alert(t("alertEmptyPaste"));
         return;
       }
 
@@ -171,7 +186,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             chrome.storage.sync.set({ folders: currentFolders }, () => {
-              alert(`✨ AI 자동 분류 완료!\n신규 폴더 ${createdFolderCount}개 생성 및 미분류 대화 ${appliedCount}개가 지정된 위치로 안전하게 추가 배치되었습니다.`);
+              alert(t("alertAiClassifyDone", [String(createdFolderCount), String(appliedCount)]));
             });
           });
         }
@@ -184,14 +199,14 @@ document.addEventListener("DOMContentLoaded", () => {
             folders: folders, 
             customChatTitles: customChatTitles 
           }, () => {
-            alert("✅ 폴더 구조가 성공적으로 복원되었습니다!");
+            alert(t("alertRestoreSuccess"));
           });
-        } 
+        }
         else {
-          alert("⚠️ 인식할 수 없는 JSON 형식입니다.\nAI 분류 결과('mappings') 또는 백업('folders') 데이터인지 확인해주세요.");
+          alert(t("alertUnrecognizedJson"));
         }
       } catch (err) {
-        alert("❌ JSON 파싱 오류: 올바른 JSON 문법인지 확인해주세요.\n" + err.message);
+        alert(t("alertJsonParseError", [err.message]));
       }
     });
   }
@@ -220,46 +235,19 @@ document.addEventListener("DOMContentLoaded", () => {
             ? JSON.stringify(chatList, null, 2)
             : "[]";
 
-          const promptText = `너는 나의 웹 브라우저 대화 정리를 돕는 AI 스마트 분류 매니저야.
-아래 제공되는 [현재 나의 폴더 트리 구조]와 [분류할 미분류 최근 대화 목록]을 바탕으로 대화를 카테고리별로 정돈해 줘.
-
-[작업 지침]
-1. 이미 분류된 대화는 포함되어 있지 않아. 미분류 대화들만 새로 정리해 줘.
-2. 기존 폴더 구조 중 적합한 카테고리가 있다면 해당 기존 폴더(id)로 대화를 매핑해 줘.
-3. 기존 폴더 중 마땅한 카테고리가 없다면, 주제에 맞는 "신규 폴더(newFolders)"를 필요한 만큼 새로 생성해 줘.
-   - 최상위 독립 폴더로 만들고 싶다면 parentId: null 로 명시해.
-   - 특정 기존 폴더의 하위 서브폴더로 넣고 싶다면 parentId: "해당기존폴더ID" 로 명시해.
-
-[현재 나의 폴더 트리 구조]
-${JSON.stringify(folderSchema, null, 2)}
-
-[요구 결과 JSON 명세]
-아래 Schema 형태로만 응답하고, 마크다운 코드 블록이나 기타 설명 텍스트 없이 오직 순수 JSON 데이터만 반환해 줘.
-\`\`\`json
-{
-  "newFolders": [
-    { "id": "f_new_1", "name": "신규폴더명", "color": "#3B82F6", "parentId": null }
-  ],
-  "mappings": [
-    { "chatId": "대화ID", "folderId": "기존폴더ID_또는_f_new_1" }
-  ]
-}
-\`\`\`
-
-[분류할 미분류 최근 대화 목록]
-${chatsText}`;
+          const promptText = t("aiPromptTemplate", [JSON.stringify(folderSchema, null, 2), chatsText]);
 
           navigator.clipboard.writeText(promptText)
             .then(() => {
               const countStr = Array.isArray(chatList) ? chatList.length : 0;
               if (countStr === 0) {
-                alert("✨ 현재 사이드바의 모든 최근 대화가 이미 폴더에 분류되어 있습니다!\n기존 폴더 트리 프롬프트가 복사되었습니다.");
+                alert(t("alertAllChatsClassified"));
               } else {
-                alert(`✨ 아직 분류되지 않은 미분류 최근 대화 ${countStr}개 목록이 100% 자동으로 포함된 AI 분류 프롬프트가 복사되었습니다!\n\nGemini 대화창에 바로 붙여넣기(Ctrl+V) 하시면 AI가 신규 폴더 생성 및 대화 분류를 즉시 수행합니다.`);
+                alert(t("alertPromptCopied", [String(countStr)]));
               }
             })
             .catch(err => {
-              alert("클립보드 복사 실패: " + err.message);
+              alert(t("alertClipboardFail", [err.message]));
             });
         };
 

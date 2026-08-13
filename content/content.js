@@ -1,5 +1,10 @@
 // content.js - Gemini Extension Core Content Script with Safe Storage Wrapper
 
+// i18n: chrome.i18n은 브라우저 UI 언어에 따라 ko/en 메시지를 자동으로 고른다
+function t(key, subs) {
+  return (typeof chrome !== "undefined" && chrome.i18n && chrome.i18n.getMessage(key, subs)) || key;
+}
+
 let selectors = {};
 let currentChatData = { messages: [] };
 let intersectionObserver = null;
@@ -85,9 +90,6 @@ function setupExtensionFeatures() {
   const oldBtn = document.getElementById("gemini-toc-open-btn");
   if (oldBtn) oldBtn.remove();
 
-  // A. 와이드 모드 드래그 스플리터 주입
-  setupResizableSplitter();
-
   // B. 제미나이 사이드바 폴더 트리 주입
   setupSidebarFolderTree();
 
@@ -102,70 +104,44 @@ function setupExtensionFeatures() {
 
   // F. 대화창 너비 조절 슬라이드바 컨트롤러 주입 (Chat Width Controller Slider)
   setupChatWidthController();
+
+  // G. Gemini 네이티브 사이드바 가로 스크롤 고정 (메뉴 클릭 시 텍스트 가려짐 방지)
+  lockSidebarHorizontalScroll();
 }
 
 /* ==========================================
-   A. 와이드 모드 드래그 스플리터 (Resizable Splitter)
+   Gemini 네이티브 사이드바 가로 스크롤 고정
+   대화 항목의 메뉴(이름변경/고정 등)를 클릭하면 그 항목에 포커스가 가는데, Chromium은
+   overflow:hidden 컨테이너도 "스크롤 가능"으로 취급해 포커스된 요소를 보이게 하려고
+   scrollLeft를 강제로 밀어버린다. 이 컨테이너는 스크롤바가 안 보이는 상태라 사용자 눈에는
+   사이드바 텍스트 왼쪽이 갑자기 잘려서 가려지는 것처럼 보이고, 저절로 되돌아오지도 않는다.
+   (실제 컨테이너 내부 콘텐츠가 가시 영역보다 넓게 렌더링되는 게 근본 원인이라 Gemini 쪽
+   버그지만, 이 컨테이너 자체는 원래 가로로 스크롤될 이유가 없으므로 0으로 계속 고정한다.)
+   Angular가 이 컨테이너 노드를 재생성할 수 있어 매번 새 노드인지 확인 후 리스너를 붙인다.
    ========================================== */
-function setupResizableSplitter() {
-  if (document.getElementById("gemini-resizable-splitter")) return;
+function lockSidebarHorizontalScroll() {
+  setInterval(() => {
+    const container = document.querySelector("div.overflow-container.has-mode-switcher-toggle");
+    if (!container) return;
 
-  const checkInterval = setInterval(() => {
-    const inputArea = document.querySelector(selectors.inputAreaContainer);
-    if (inputArea) {
-      clearInterval(checkInterval);
-
-      const splitter = document.createElement("div");
-      splitter.id = "gemini-resizable-splitter";
-      splitter.className = "gemini-drag-handle";
-      splitter.innerHTML = `<div class="handle-line"></div>`;
-
-      inputArea.insertBefore(splitter, inputArea.firstChild);
-
-      let isDragging = false;
-      let startY = 0;
-      let startHeight = 0;
-
-      safeStorageLocalGet(["inputAreaHeight"], (result) => {
-        if (result.inputAreaHeight) {
-          const textareaWrapper = inputArea.querySelector(".input-area, .textarea-wrapper, .textarea");
-          if (textareaWrapper) {
-            textareaWrapper.style.height = `${result.inputAreaHeight}px`;
-          } else {
-            inputArea.style.height = `${result.inputAreaHeight}px`;
-          }
-        }
+    if (!container.dataset.scrollLocked) {
+      container.dataset.scrollLocked = "true";
+      container.addEventListener("scroll", () => {
+        if (container.scrollLeft !== 0) container.scrollLeft = 0;
       });
+    }
 
-      splitter.addEventListener("mousedown", (e) => {
-        isDragging = true;
-        startY = e.clientY;
-        
-        const targetElement = inputArea.querySelector(".input-area, .textarea-wrapper, .textarea") || inputArea;
-        startHeight = targetElement.offsetHeight;
-        
-        document.body.classList.add("gemini-resizing");
-        e.preventDefault();
-      });
-
-      document.addEventListener("mousemove", (e) => {
-        if (!isDragging) return;
-
-        const deltaY = startY - e.clientY;
-        const newHeight = Math.max(100, Math.min(600, startHeight + deltaY));
-
-        const targetElement = inputArea.querySelector(".input-area, .textarea-wrapper, .textarea") || inputArea;
-        targetElement.style.height = `${newHeight}px`;
-
-        safeStorageLocalSet({ inputAreaHeight: newHeight });
-      });
-
-      document.addEventListener("mouseup", () => {
-        if (isDragging) {
-          isDragging = false;
-          document.body.classList.remove("gemini-resizing");
-        }
-      });
+    // ponytail: 우리 폴더 트리 폭을 CSS calc() 매직넘버로 맞추면 중첩 depth/padding 조합마다
+    // 몇 px씩 어긋나서(특히 활성+볼드체 항목) 버튼이 클리핑 경계 밖으로 밀려났다. 매초 실측해서
+    // 정확히 맞춘다: 우리 컨테이너의 오른쪽 끝이 항상 Gemini 네이티브 클리핑 경계와 일치하도록.
+    const ourContainer = document.querySelector(".gemini-sidebar-folders-container");
+    if (ourContainer) {
+      const outerRight = container.getBoundingClientRect().right;
+      const ourLeft = ourContainer.getBoundingClientRect().left;
+      const exactWidth = outerRight - ourLeft;
+      if (exactWidth > 0) {
+        ourContainer.style.width = `${exactWidth}px`;
+      }
     }
   }, 1000);
 }
@@ -233,20 +209,20 @@ function setupSidebarFolderTree() {
         <div class="gemini-folders-header">
           <span class="gemini-folders-header-title">Folders</span>
           <div class="gemini-folders-header-actions">
-            <button class="gemini-folders-action-btn btn-toggle-all" title="전체 펼치기/접기">↕</button>
-            <button class="gemini-folders-action-btn btn-add-root" title="루트 폴더 추가">➕</button>
+            <button class="gemini-folders-action-btn btn-toggle-all" title="${t("folderToggleAllTitle")}">${TOGGLE_ALL_SVG_ICON}</button>
+            <button class="gemini-folders-action-btn btn-add-root" title="${t("folderAddRootTitle")}">${PLUS_SVG_ICON}</button>
           </div>
         </div>
         <ul id="gemini-sidebar-folder-tree-root" class="gemini-sidebar-folder-tree">
-          <div class="empty-state">폴더 데이터를 읽어오는 중...</div>
+          <div class="empty-state">${t("folderLoading")}</div>
         </ul>
         <div id="gemini-folder-modal" class="gemini-folder-modal-overlay hidden">
           <div class="gemini-folder-modal-content">
-            <h4>폴더 추가/수정</h4>
-            <input type="text" id="gemini-modal-folder-name" placeholder="폴더명을 입력하세요">
+            <h4>${t("folderModalTitle")}</h4>
+            <input type="text" id="gemini-modal-folder-name" placeholder="${t("folderNamePlaceholder")}">
             <div class="modal-buttons">
-              <button id="gemini-modal-cancel" class="btn btn-secondary">취소</button>
-              <button id="gemini-modal-save" class="btn btn-primary">저장</button>
+              <button id="gemini-modal-cancel" class="btn btn-secondary">${t("cancel")}</button>
+              <button id="gemini-modal-save" class="btn btn-primary">${t("save")}</button>
             </div>
             <input type="hidden" id="gemini-modal-parent-id">
             <input type="hidden" id="gemini-modal-edit-id">
@@ -334,11 +310,23 @@ function setupSidebarFolderTree() {
       const sidebarNav = document.querySelector(selectors.sidebarContainer || "nav");
       if (sidebarNav && !sidebarNav.dataset.titleObserved) {
         sidebarNav.dataset.titleObserved = "true";
+        // ponytail: 디바운스 없이 매 뮤테이션마다 폴더 트리 전체를 다시 그리면(특히 Gemini 네이티브
+        // 메뉴가 열고 닫히며 만드는 뮤테이션 폭주와 겹칠 때) 사이드바가 리렌더 루프에 빠져 UI가
+        // 늘어나 보이는 현상으로 이어짐 — 다른 MutationObserver(export 버튼)와 동일하게 250ms 디바운스
+        const observeConfig = { childList: true, subtree: true, characterData: true };
+        let titleObserverTimer = null;
         const titleMutationObserver = new MutationObserver(() => {
-          renderSidebarFolderTree();
-          updateFolderChatTitles();
+          if (titleObserverTimer) clearTimeout(titleObserverTimer);
+          titleObserverTimer = setTimeout(() => {
+            // 우리 폴더 트리도 sidebarNav 하위에 있어서, 다시 그리는 것 자체가 뮤테이션을 만들어
+            // 스스로를 재트리거하는 무한 루프가 될 수 있음 — 렌더하는 동안만 감시를 끈다.
+            titleMutationObserver.disconnect();
+            renderSidebarFolderTree();
+            updateFolderChatTitles();
+            titleMutationObserver.observe(sidebarNav, observeConfig);
+          }, 250);
         });
-        titleMutationObserver.observe(sidebarNav, { childList: true, subtree: true, characterData: true });
+        titleMutationObserver.observe(sidebarNav, observeConfig);
       }
     }
   }, 1000);
@@ -380,11 +368,15 @@ function updateFolderChatTitles() {
 
 const FOLDER_SVG_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"></path></svg>`;
 const MENU_SVG_ICON = `<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path></svg>`;
+// 이모지("➕", "↕")는 OS/브라우저 기본 색상 이모지 폰트로 렌더링되어 CSS color를 무시하고
+// 임의의 색(주로 보라/파랑 계열)으로 나올 수 있어, 직접 그린 SVG로 대체 (currentColor로 테마色 상속)
+const PLUS_SVG_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>`;
+const TOGGLE_ALL_SVG_ICON = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none"><path d="M12 4l4 4h-8l4-4zM12 20l-4-4h8l-4 4z" fill="currentColor"></path></svg>`;
 
 const DEFAULT_FOLDERS = [
   {
     id: "f_1784696460719",
-    name: "업무",
+    name: t("demoFolderWork"),
     color: "#3B82F6",
     parentId: null,
     children: ["f_1784696534413", "f_1784696541683", "f_1784706818528"],
@@ -408,7 +400,7 @@ const DEFAULT_FOLDERS = [
   },
   {
     id: "f_1785118678733",
-    name: "사업계획",
+    name: t("demoFolderBizPlan"),
     color: "#FBBF24",
     parentId: "f_1784696541683",
     children: [],
@@ -455,9 +447,14 @@ function saveFoldersToSync() {
   });
 }
 
-// 대화 제목 조회 (Gemini 사이드바 텍스트 최우선 실시간 동기화)
+// 대화 제목 조회 (사용자가 이름 변경한 경우 그 값을 최우선으로 사용)
 function getChatTitleCached(chatId) {
-  // 1. Gemini 사이드바 A 태그에서 최신 원본 대화명 탐색
+  // 1. 사용자가 직접 이름을 바꾼 경우, 그 커스텀 이름이 항상 우선
+  if (customChatTitles[chatId]) {
+    return customChatTitles[chatId];
+  }
+
+  // 2. 커스텀 이름이 없으면 Gemini 사이드바 A 태그에서 원본 대화명 탐색
   const links = Array.from(document.querySelectorAll("a[href*='/app/'], a[href*='/c/'], nav a"));
   for (let link of links) {
     if (link.href && link.href.includes(chatId)) {
@@ -465,7 +462,7 @@ function getChatTitleCached(chatId) {
       const titleEl = link.querySelector(".conversation-title, .title-text, div[title], span[title]") || link;
       let text = titleEl.innerText || titleEl.textContent || "";
       text = text.replace(/\n/g, " ").trim();
-      
+
       // 불필요한 더보기 버튼 텍스트나 아이콘 제거
       if (text.length > 0) {
         return text.split("  ")[0].trim();
@@ -473,12 +470,7 @@ function getChatTitleCached(chatId) {
     }
   }
 
-  // 2. 사이드바 DOM에서 아직 렌더링 전일 경우 저장된 커스텀 이름
-  if (customChatTitles[chatId]) {
-    return customChatTitles[chatId];
-  }
-  
-  return "대화방";
+  return t("chatFallbackTitle");
 }
 
 // 사이드바 폴더 트리 렌더링
@@ -491,7 +483,7 @@ function renderSidebarFolderTree() {
   if (folders.length === 0) {
     treeRoot.innerHTML = `
       <div class="empty-state">
-        생성된 폴더가 없습니다.<br>➕ 버튼을 눌러 새 폴더를 생성하세요.
+        ${t("emptyFoldersState")}
       </div>`;
     return;
   }
@@ -514,15 +506,6 @@ function buildFolderDOM(folder, depth = 0) {
   const childFolders = folders.filter(f => f.parentId === folder.id);
   const subFolderCount = childFolders.length;
   const chatCount = folder.chatIds ? folder.chatIds.length : 0;
-  
-  let badgeText = `${chatCount}`;
-  if (subFolderCount > 0) {
-    if (chatCount > 0) {
-      badgeText = `${subFolderCount}+${chatCount}`;
-    } else {
-      badgeText = `${subFolderCount}`;
-    }
-  }
 
   const folderItem = document.createElement("div");
   folderItem.className = `folder-item ${isExpanded ? 'open' : ''}`;
@@ -536,9 +519,8 @@ function buildFolderDOM(folder, depth = 0) {
     <div class="folder-header" draggable="true" style="padding-left: ${paddingLeft}px;" data-folder-id="${folder.id}">
       <span class="arrow-icon">${(subFolderCount > 0 || chatCount > 0) ? (isExpanded ? '▼' : '▶') : '<span style="opacity:0">▶</span>'}</span>
       <span class="folder-icon" style="color: ${folderColor};">${FOLDER_SVG_ICON}</span>
-      <span class="folder-name" style="flex-grow: 1; margin-left: 8px;">${folder.name}</span>
-      <span class="count-badge" style="font-size: 10px; opacity: 0.5; margin-right: 8px;">${badgeText}</span>
-      <span class="folder-menu-btn" title="폴더 메뉴">${MENU_SVG_ICON}</span>
+      <span class="folder-name" style="flex-grow: 1; margin-left: 8px;" title="${folder.name}">${folder.name}</span>
+      <span class="folder-menu-btn" title="${t("folderMenuTitle")}">${MENU_SVG_ICON}</span>
     </div>
     <div class="folder-content" style="display: ${isExpanded ? 'block' : 'none'};"></div>
   `;
@@ -571,7 +553,7 @@ function buildFolderDOM(folder, depth = 0) {
   // 폴더 메뉴 버튼
   folderItem.querySelector(".folder-menu-btn").addEventListener("click", (e) => {
     e.stopPropagation();
-    openContextMenu(e, folder);
+    openContextMenu(e, folder, depth);
   });
 
   // 자식 폴더 붙이기
@@ -590,14 +572,17 @@ function buildFolderDOM(folder, depth = 0) {
       chatItem.dataset.cloneId = `chat_${chatId}`;
       chatItem.dataset.chatId = chatId;
       chatItem.setAttribute("draggable", "true");
-      chatItem.style.marginLeft = `${chatMarginLeft}px`;
+      // margin-left 들여쓰기는 폭 계산에서 온전히 빠지지 않아 depth가 깊고+활성(볼드체)일 때
+      // 행이 사이드바 클리핑 경계를 넘어가 버튼이 잘렸다 — padding-left + width:100%(border-box)로
+      // 바꿔서 들여쓰기가 항상 요소 "안쪽"에서만 일어나게 강제한다.
+      chatItem.style.paddingLeft = `${chatMarginLeft + 8}px`;
 
       const chatTitle = getChatTitleCached(chatId);
 
       chatItem.innerHTML = `
         <span class="cloned-chat-title" title="${chatTitle}">${chatTitle}</span>
-        <span class="gemini-native-menu-btn" title="Gemini 대화 메뉴 (고정/이름변경/삭제)">${MENU_SVG_ICON}</span>
-        <span class="remove-chat-btn" title="폴더에서 제외">×</span>
+        <span class="gemini-native-menu-btn">${MENU_SVG_ICON}</span>
+        <span class="remove-chat-btn">×</span>
       `;
 
       chatItem.addEventListener("dragstart", (e) => {
@@ -617,7 +602,7 @@ function buildFolderDOM(folder, depth = 0) {
         navigateToChat(chatId);
       });
 
-      // Gemini 원본 사이드바 더보기 메뉴 (고정, 이름변경, 삭제 등) 연동 클릭
+      // Gemini 원본 사이드바 더보기 메뉴 (공유, 고정, 이름변경, 노트북추가, 삭제 등) 연동 클릭
       chatItem.querySelector(".gemini-native-menu-btn").addEventListener("click", (e) => {
         e.stopPropagation();
         triggerGeminiNativeChatMenu(e, folder.id, chatId, chatTitle);
@@ -633,19 +618,6 @@ function buildFolderDOM(folder, depth = 0) {
   }
 
   return folderItem;
-}
-
-// 로컬/DOM 캐시에서 대화방 제목 획득
-function getChatTitleCached(chatId) {
-  // 원래 사이드바에서 해당 chatId를 가지는 링크 엘리먼트를 찾음
-  const sidebarLinks = Array.from(document.querySelectorAll(selectors.chatItemAnchor));
-  for (let link of sidebarLinks) {
-    if (link.href.includes(chatId)) {
-      // 제미나이 사이드바 대화 텍스트 반환
-      return link.innerText.trim() || "대화방";
-    }
-  }
-  return "대화방";
 }
 
 // 대화방으로 이동 (내비게이션)
@@ -707,63 +679,50 @@ function extractChatIdFromHref(href) {
 
 /* ==========================================
    Gemini 원본 대화방 메뉴(고정, 이름변경, 대화공유, 삭제 등) 정밀 연동 트리거
+   ponytail: 메뉴가 열린 뒤 오버레이 위치를 강제로 재배치하면(과거 시도) Angular CDK의 위치 추적이
+   꼬여 메뉴를 닫을 때 사이드바 전체가 깨지는 버그가 있다는 걸 확인함 — 그래서 위치는 절대 건드리지
+   않고 Gemini 기본 위치 그대로 연다. gem-nav-list-item으로 대상 범위를 좁혀서 예전에 있었던
+   "엉뚱한 항목의 버튼이 눌리는" 오탐 버그를 방지한다.
    ========================================== */
 function triggerGeminiNativeChatMenu(e, folderId, chatId, currentTitle) {
-  const clickTarget = e.target.closest(".gemini-native-menu-btn") || e.target;
-  const targetRect = clickTarget.getBoundingClientRect();
-
-  // 고유 chatId를 가진 정확한 사이드바 A 태그 1개만 탐색
   const sidebarLinks = Array.from(document.querySelectorAll("nav a[href*='/app/'], nav a[href*='/c/'], a[href*='/app/'], a[href*='/c/']"));
   const targetLink = sidebarLinks.find(link => {
     const linkChatId = extractChatIdFromHref(link.getAttribute("href") || link.href);
     return linkChatId === chatId || (link.href && link.href.includes(chatId));
   });
 
-  if (targetLink) {
-    // 넓은 div가 아닌 타겟 항목만을 직접 감싸는 좁은 범위 부모 탐색
-    let parentRow = targetLink.closest("g-sidenav-item, nav li, div.recent-item, .conversation-item") || targetLink.parentElement;
-
-    targetLink.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
-    if (parentRow) parentRow.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
-
-    setTimeout(() => {
-      // 좁은 범위 parentRow 내부에서만 대상 더보기 버튼 탐색 (다른 대화방 버튼 혼동 완전 차단)
-      let nativeBtn = null;
-      if (parentRow) {
-        nativeBtn = parentRow.querySelector("button[aria-label*='메뉴'], button[aria-label*='Menu'], button[aria-haspopup='true']");
-        if (!nativeBtn) {
-          const btns = Array.from(parentRow.querySelectorAll("button"));
-          nativeBtn = btns.find(b => b.offsetWidth > 0 && b.offsetHeight > 0) || btns[0];
-        }
-      }
-
-      if (nativeBtn) {
-        nativeBtn.click();
-
-        // 📌 생성된 Gemini 원본 CDK 팝업 메뉴 위치를 클릭한 폴더 대화 항목 위치로 즉시 재배치
-        const repositionOverlay = () => {
-          const overlays = document.querySelectorAll(".cdk-overlay-pane, div[role='menu'], .mat-mdc-menu-panel");
-          overlays.forEach(overlay => {
-            if (overlay && overlay.offsetHeight > 0) {
-              overlay.style.position = "fixed";
-              overlay.style.top = `${targetRect.bottom + 4}px`;
-              overlay.style.left = `${Math.min(targetRect.left, window.innerWidth - 220)}px`;
-              overlay.style.zIndex = "10005";
-              overlay.style.transform = "none";
-            }
-          });
-        };
-
-        setTimeout(repositionOverlay, 10);
-        setTimeout(repositionOverlay, 50);
-        setTimeout(repositionOverlay, 120);
-        return;
-      }
-      openFallbackChatContextMenu(e, folderId, chatId, currentTitle);
-    }, 80);
-  } else {
+  if (!targetLink) {
     openFallbackChatContextMenu(e, folderId, chatId, currentTitle);
+    return;
   }
+
+  // 넓은 div가 아닌 타겟 항목만을 직접 감싸는 좁은 범위 부모 탐색
+  const parentRow = targetLink.closest("gem-nav-list-item, g-sidenav-item, nav li, div.recent-item, .conversation-item") || targetLink.parentElement;
+
+  targetLink.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+  parentRow.dispatchEvent(new MouseEvent("mouseenter", { bubbles: true }));
+
+  const clearHover = () => {
+    targetLink.dispatchEvent(new MouseEvent("mouseleave", { bubbles: true }));
+    parentRow.dispatchEvent(new MouseEvent("mouseleave", { bubbles: true }));
+  };
+
+  setTimeout(() => {
+    // 좁은 범위 parentRow 내부에서만 대상 더보기 버튼 탐색 (다른 대화방 버튼 혼동 차단)
+    let nativeBtn = parentRow.querySelector("button[aria-label*='메뉴'], button[aria-label*='Menu'], button[aria-haspopup='true']");
+    if (!nativeBtn) {
+      const btns = Array.from(parentRow.querySelectorAll("button"));
+      nativeBtn = btns.find(b => b.offsetWidth > 0 && b.offsetHeight > 0) || btns[0];
+    }
+
+    if (nativeBtn) {
+      nativeBtn.click();
+      setTimeout(clearHover, 0);
+      return;
+    }
+    clearHover();
+    openFallbackChatContextMenu(e, folderId, chatId, currentTitle);
+  }, 80);
 }
 
 function openFallbackChatContextMenu(e, folderId, chatId, currentTitle) {
@@ -774,9 +733,9 @@ function openFallbackChatContextMenu(e, folderId, chatId, currentTitle) {
   menu.className = "gemini-context-menu-overlay";
 
   menu.innerHTML = `
-    <div class="menu-action-item btn-chat-rename">✎ 대화 이름 변경 (Rename)</div>
+    <div class="menu-action-item btn-chat-rename">${t("renameChatMenuItem")}</div>
     <div class="menu-divider"></div>
-    <div class="menu-action-item btn-chat-delete" style="color: #ef4444; font-weight: 500;">✖ 폴더에서 제외 (Remove)</div>
+    <div class="menu-action-item btn-chat-delete" style="color: #ef4444; font-weight: 500;">${t("removeChatMenuItem")}</div>
   `;
 
   document.body.appendChild(menu);
@@ -788,7 +747,7 @@ function openFallbackChatContextMenu(e, folderId, chatId, currentTitle) {
   menu.querySelector(".btn-chat-rename").addEventListener("click", (evt) => {
     evt.stopPropagation();
     closeContextMenu();
-    const newTitle = prompt("대화의 새 이름을 입력하세요:", currentTitle);
+    const newTitle = prompt(t("renameChatPrompt"), currentTitle);
     if (newTitle !== null && newTitle.trim() !== "") {
       customChatTitles[chatId] = newTitle.trim();
       saveFoldersToSync();
@@ -864,7 +823,7 @@ function makeChatItemsDraggable() {
         e.dataTransfer.setData("text/plain", chatId);
         e.dataTransfer.effectAllowed = "move";
         
-        const titleText = anchor.innerText ? anchor.innerText.split("\n")[0].trim() : "대화방";
+        const titleText = anchor.innerText ? anchor.innerText.split("\n")[0].trim() : t("chatFallbackTitle");
         setCleanSingleLineDragGhost(e, titleText);
 
         setTimeout(() => {
@@ -933,7 +892,10 @@ function bindFolderDragEvents() {
 /* ==========================================
    컨텍스트 메뉴 (Context Menu Overlay - Clean 12 Color Spec)
    ========================================== */
-function openContextMenu(e, folder) {
+// 폴더 depth 0/1/2 = 총 3단계까지만 허용 (그 이상은 하위 폴더 추가 버튼을 숨김)
+const MAX_FOLDER_DEPTH = 2;
+
+function openContextMenu(e, folder, depth = 0) {
   closeContextMenu();
 
   const menu = document.createElement("div");
@@ -954,10 +916,13 @@ function openContextMenu(e, folder) {
   });
   colorChipsHTML += '</div>';
 
+  // depth 2(3단계째)에 도달하면 더 이상 하위 폴더를 만들 수 없음
+  const canAddSubfolder = depth < MAX_FOLDER_DEPTH;
+
   menu.innerHTML = `
     ${colorChipsHTML}
     <div class="menu-divider"></div>
-    <div class="menu-action-item btn-menu-add-sub">Add Subfolder</div>
+    ${canAddSubfolder ? '<div class="menu-action-item btn-menu-add-sub">Add Subfolder</div>' : ''}
     <div class="menu-action-item btn-menu-rename">Rename</div>
     <div class="menu-action-item btn-menu-delete" style="color: #ef4444; font-weight: 500;">Delete Folder</div>
   `;
@@ -982,12 +947,15 @@ function openContextMenu(e, folder) {
     });
   });
 
-  // Add Subfolder
-  menu.querySelector(".btn-menu-add-sub").addEventListener("click", (evt) => {
-    evt.stopPropagation();
-    closeContextMenu();
-    openFolderModal(null, folder.id);
-  });
+  // Add Subfolder (depth 한도에 도달하면 버튼 자체가 없음)
+  const addSubBtn = menu.querySelector(".btn-menu-add-sub");
+  if (addSubBtn) {
+    addSubBtn.addEventListener("click", (evt) => {
+      evt.stopPropagation();
+      closeContextMenu();
+      openFolderModal(null, folder.id);
+    });
+  }
 
   // Rename
   menu.querySelector(".btn-menu-rename").addEventListener("click", (evt) => {
@@ -1000,7 +968,7 @@ function openContextMenu(e, folder) {
   menu.querySelector(".btn-menu-delete").addEventListener("click", (evt) => {
     evt.stopPropagation();
     closeContextMenu();
-    if (confirm(`'${folder.name}' 폴더를 삭제하시겠습니까? 하위 폴더도 함께 삭제됩니다.`)) {
+    if (confirm(t("deleteFolderConfirm", [folder.name]))) {
       deleteFolderCascade(folder.id);
     }
   });
@@ -1248,8 +1216,8 @@ function injectExportButtons(container) {
     btnContainer.innerHTML = `
       <span class="gemini-export-label">Export:</span>
       <!-- <button class="gemini-export-btn btn-img" title="대화 카드 이미지 저장">IMAGE</button> -->
-      <button class="gemini-export-btn btn-md" title="답변 마크다운(.md) 저장">MD</button>
-      <button class="gemini-export-btn btn-json" title="질문/답변 JSON 구조 저장">JSON</button>
+      <button class="gemini-export-btn btn-md" title="${t("exportMdTitle")}">MD</button>
+      <button class="gemini-export-btn btn-json" title="${t("exportJsonTitle")}">JSON</button>
     `;
 
     // 답변 본문 텍스트(.markdown) 직후 또는 유틸리티 바 전에 깔끔하게 1개만 주입
@@ -1288,22 +1256,22 @@ function openImageExportModal(responseEl, btn) {
   modalBackdrop.innerHTML = `
     <div class="gemini-export-modal-card ${isLight ? 'data-theme="light"' : ''}">
       <div class="gemini-modal-header">
-        <h3>🖼️ 대화 이미지 저장 방식 선택</h3>
+        <h3>${t("exportImageModalTitle")}</h3>
         <button class="gemini-modal-close-btn">&times;</button>
       </div>
       <div class="gemini-modal-body">
         <div class="gemini-option-card" data-mode="mobile">
           <div class="icon">📱</div>
           <div class="info">
-            <div class="title">모바일용 카드 (450px)</div>
-            <div class="desc">카카오톡, 인스타그램, 스마트폰 화면 공유에 최적화된 슬림 카드</div>
+            <div class="title">${t("exportImageMobileTitle")}</div>
+            <div class="desc">${t("exportImageMobileDesc")}</div>
           </div>
         </div>
         <div class="gemini-option-card" data-mode="pc">
           <div class="icon">💻</div>
           <div class="info">
-            <div class="title">PC/데스크탑용 카드 (800px)</div>
-            <div class="desc">블로그, 노션 문서 작성 및 PC 화면에 최적화된 와이드 카드</div>
+            <div class="title">${t("exportImageDesktopTitle")}</div>
+            <div class="desc">${t("exportImageDesktopDesc")}</div>
           </div>
         </div>
       </div>
@@ -1475,7 +1443,7 @@ function exportToPNGByWidth(responseEl, btn, targetWidth = 720) {
       img.src = url;
 
     } catch (err) {
-      alert("오프스크린 마크다운 이미지 처리 중 오류가 발생했습니다: " + err.message);
+      alert(t("errorOffscreenMarkdown", [err.message]));
       setBtnLoading(btn, false, originalHTML);
     }
   }, 50);
@@ -1508,7 +1476,7 @@ function setBtnLoading(btn, isLoading, originalHTML) {
     allBtns.forEach((b) => {
       b.disabled = true;
     });
-    btn.innerHTML = `<span class="gemini-btn-spinner"></span> <span>생성 중...</span>`;
+    btn.innerHTML = `<span class="gemini-btn-spinner"></span> <span>${t("generatingLabel")}</span>`;
   } else {
     allBtns.forEach((b) => {
       b.disabled = false;
@@ -1537,10 +1505,10 @@ function exportToMD(responseEl, btn) {
         const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
         downloadBlob(blob, `gemini_chat_${Date.now()}.md`);
       } else {
-        alert("Markdown 변환 라이브러리를 로드하지 못했습니다.");
+        alert(t("errorMarkdownLibMissing"));
       }
     } catch (err) {
-      alert("마크다운 변환 중 오류가 발생했습니다: " + err.message);
+      alert(t("errorMarkdownConvert", [err.message]));
     } finally {
       setBtnLoading(btn, false, originalHTML);
     }
@@ -1554,7 +1522,7 @@ function exportToPNG(responseEl, btn) {
   setTimeout(() => {
     try {
       if (typeof html2canvas === "undefined") {
-        alert("html2canvas 라이브러리를 로드하지 못했습니다.");
+        alert(t("errorHtml2canvasMissing"));
         setBtnLoading(btn, false, originalHTML);
         return;
       }
@@ -1648,11 +1616,11 @@ function exportToPNG(responseEl, btn) {
         }, "image/png");
       }).catch(err => {
         offscreenCard.remove();
-        alert("이미지 캡처 중 오류가 발생했습니다: " + err.message);
+        alert(t("errorImageCapture", [err.message]));
         setBtnLoading(btn, false, originalHTML);
       });
     } catch (err) {
-      alert("오프스크린 이미지 처리 중 오류가 발생했습니다: " + err.message);
+      alert(t("errorOffscreenImage", [err.message]));
       setBtnLoading(btn, false, originalHTML);
     }
   }, 50);
@@ -1700,7 +1668,7 @@ function exportToJSON(responseEl, btn) {
       const blob = new Blob([JSON.stringify(chatJSON, null, 2)], { type: "application/json;charset=utf-8" });
       downloadBlob(blob, `gemini_chat_${Date.now()}.json`);
     } catch (err) {
-      alert("JSON 변환 중 오류가 발생했습니다: " + err.message);
+      alert(t("errorJsonConvert", [err.message]));
     } finally {
       setBtnLoading(btn, false, originalHTML);
     }
@@ -1807,8 +1775,8 @@ function extractUsageFromDOM() {
     const usageInfo = parseUsageText(fullText, {
       current: "14%",
       weekly: "3%",
-      currentReset: "오후 7:23에 초기화",
-      weeklyReset: "7월 29일 오전 10:23에 초기화"
+      currentReset: t("defaultResetToday"),
+      weeklyReset: t("defaultResetWeekly")
     });
 
     if (usageInfo) {
@@ -1827,8 +1795,8 @@ function fetchGeminiUsage(callback, forceFetch = false) {
     const savedData = storageRes.usageFetchedData || {
       current: "14%",
       weekly: "3%",
-      currentReset: "오후 7:23에 초기화",
-      weeklyReset: "7월 29일 오전 10:23에 초기화"
+      currentReset: t("defaultResetToday"),
+      weeklyReset: t("defaultResetWeekly")
     };
 
     // 1. 강제 동기화가 아니며 현재 화면 DOM에 사용량이 그려져 있는 경우 최우선 추출
@@ -1877,13 +1845,13 @@ function setupUsageFloatingWidget() {
 
       <!-- Actions -->
       <div class="gemini-usage-actions">
-        <button class="gemini-usage-btn" id="gemini-usage-refresh-btn" title="수동 동기화">
+        <button class="gemini-usage-btn" id="gemini-usage-refresh-btn" title="${t("usageRefreshTitle")}">
           <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
         </button>
-        <button class="gemini-usage-btn" id="gemini-usage-toggle-btn" title="접기/펼치기">
+        <button class="gemini-usage-btn" id="gemini-usage-toggle-btn" title="${t("usageToggleTitle")}">
           <svg viewBox="0 0 24 24" id="gemini-usage-toggle-icon"><path d="M12 16l6-6-1.41-1.41L12 13.17 7.41 8.59 6 10z"/></svg>
         </button>
-        <button class="gemini-usage-btn" id="gemini-usage-close-btn" title="닫기">
+        <button class="gemini-usage-btn" id="gemini-usage-close-btn" title="${t("usageCloseTitle")}">
           <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
         </button>
       </div>
@@ -1897,7 +1865,7 @@ function setupUsageFloatingWidget() {
       <div class="gemini-usage-section">
         <div class="gemini-usage-row-top">
           <span class="gemini-usage-label">Current Usage</span>
-          <span class="gemini-usage-reset-time" id="gemini-usage-current-reset">오후 2:23에 초기화</span>
+          <span class="gemini-usage-reset-time" id="gemini-usage-current-reset">${t("defaultResetToday")}</span>
         </div>
         <div class="gemini-usage-row-bottom">
           <div class="gemini-usage-progress-bar">
@@ -1911,7 +1879,7 @@ function setupUsageFloatingWidget() {
       <div class="gemini-usage-section">
         <div class="gemini-usage-row-top">
           <span class="gemini-usage-label">Weekly Limit</span>
-          <span class="gemini-usage-reset-time" id="gemini-usage-weekly-reset">7월 29일 오전 10:23에 초기화</span>
+          <span class="gemini-usage-reset-time" id="gemini-usage-weekly-reset">${t("defaultResetWeekly")}</span>
         </div>
         <div class="gemini-usage-row-bottom">
           <div class="gemini-usage-progress-bar">
@@ -1923,7 +1891,7 @@ function setupUsageFloatingWidget() {
 
       <!-- Footer Collapse Button -->
       <div class="gemini-usage-footer">
-        <button class="gemini-usage-footer-btn" id="gemini-usage-footer-toggle-btn" title="접기">
+        <button class="gemini-usage-footer-btn" id="gemini-usage-footer-toggle-btn" title="${t("usageCollapseTitle")}">
           <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:currentColor;"><path d="M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z"/></svg>
         </button>
       </div>
@@ -2242,8 +2210,8 @@ function performIframeUsageFetch(sendResponse) {
             const savedData = result.usageFetchedData || {
               current: "14%",
               weekly: "3%",
-              currentReset: "오후 7:23에 초기화",
-              weeklyReset: "7월 29일 오전 10:23에 초기화"
+              currentReset: t("defaultResetToday"),
+              weeklyReset: t("defaultResetWeekly")
             };
 
             const cleanNum = (str) => {
@@ -2275,15 +2243,15 @@ function performIframeUsageFetch(sendResponse) {
 
         // 2. 텍스트 기반 Fallback 파싱 시도 (클래스가 없는 동적 상황)
         const fullText = iframeDoc.body.innerText || iframeDoc.body.textContent || "";
-        if (fullText && (fullText.includes("현재 사용량") || fullText.includes("사용량 한도") || fullText.includes("주간 한도"))) {
+        if (fullText && (fullText.includes("현재 사용량") || fullText.includes("사용량 한도") || fullText.includes("주간 한도") || fullText.includes("Usage limits"))) {
           console.log("[Content] Usage text detected in iframe, running parser...");
           
           safeStorageLocalGet(["usageFetchedData"], (result) => {
             const savedData = result.usageFetchedData || {
               current: "14%",
               weekly: "3%",
-              currentReset: "오후 7:23에 초기화",
-              weeklyReset: "7월 29일 오전 10:23에 초기화"
+              currentReset: t("defaultResetToday"),
+              weeklyReset: t("defaultResetWeekly")
             };
 
             const parsed = parseUsageText(fullText, savedData);
@@ -2378,8 +2346,8 @@ function performDirectUsageScrape(sendResponse) {
           const savedData = result.usageFetchedData || {
             current: "14%",
             weekly: "3%",
-            currentReset: "오후 7:23에 초기화",
-            weeklyReset: "7월 29일 오전 10:23에 초기화"
+            currentReset: t("defaultResetToday"),
+            weeklyReset: t("defaultResetWeekly")
           };
 
           const cleanNum = (str) => {

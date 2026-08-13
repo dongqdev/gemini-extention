@@ -1,0 +1,285 @@
+{
+  "extName": {
+    "message": "Gemini Extension (Folder & Usage Helper)"
+  },
+  "extDescription": {
+    "message": "A Chrome extension for organizing Gemini conversations into folders, tracking usage in real time, exporting chats, and controlling chat width."
+  },
+  "popupPageTitle": {
+    "message": "Gemini Extension Helper"
+  },
+  "brandSub": {
+    "message": "Folders & usage manager"
+  },
+  "themeHeading": {
+    "message": "Theme"
+  },
+  "themeSelectAria": {
+    "message": "Select theme"
+  },
+  "themeSystemTitle": {
+    "message": "Follow system setting"
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeDarkTitle": {
+    "message": "Dark mode"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "themeLightTitle": {
+    "message": "Light mode"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "usageHeading": {
+    "message": "Usage"
+  },
+  "usageHint": {
+    "message": "Synced from gemini.google.com/usage"
+  },
+  "widthHeading": {
+    "message": "Chat width"
+  },
+  "widthAria": {
+    "message": "Chat width"
+  },
+  "backupHeading": {
+    "message": "Backup & auto-sort"
+  },
+  "exportBtnTitle": {
+    "message": "Back up folder structure"
+  },
+  "exportBtn": {
+    "message": "Export"
+  },
+  "importBtnTitle": {
+    "message": "Restore folder structure"
+  },
+  "importBtn": {
+    "message": "Import"
+  },
+  "aiPromptBtn": {
+    "message": "Copy AI folder-sorting prompt"
+  },
+  "hintText": {
+    "message": "Manage folders directly from the Gemini web sidebar."
+  },
+  "footerName": {
+    "message": "Gemini Extension"
+  },
+  "defaultResetToday": {
+    "message": "Resets at 7:23 PM"
+  },
+  "defaultResetWeekly": {
+    "message": "Resets Jul 29, 10:23 AM"
+  },
+  "alertExportSuccess": {
+    "message": "Folder backup JSON copied to clipboard!\nPaste it (Ctrl+V) wherever you'd like to save it."
+  },
+  "alertClipboardFail": {
+    "message": "Clipboard copy failed: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "promptImport": {
+    "message": "Paste the copied AI classification result or backup JSON here (Ctrl+V):"
+  },
+  "alertEmptyPaste": {
+    "message": "Nothing was pasted."
+  },
+  "alertAiClassifyDone": {
+    "message": "AI auto-sort complete!\nCreated $FOLDERS$ new folder(s) and placed $CHATS$ unsorted chat(s) into them.",
+    "placeholders": {
+      "folders": {
+        "content": "$1"
+      },
+      "chats": {
+        "content": "$2"
+      }
+    }
+  },
+  "alertRestoreSuccess": {
+    "message": "Folder structure restored successfully!"
+  },
+  "alertUnrecognizedJson": {
+    "message": "Unrecognized JSON format.\nCheck whether it's an AI classification result ('mappings') or a backup ('folders')."
+  },
+  "alertJsonParseError": {
+    "message": "JSON parse error: please check it's valid JSON.\n$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "alertAllChatsClassified": {
+    "message": "All recent chats in the sidebar are already sorted into folders!\nThe existing folder tree prompt was copied instead."
+  },
+  "alertPromptCopied": {
+    "message": "Copied an AI sorting prompt that includes all $COUNT$ unsorted recent chat(s)!\n\nPaste it (Ctrl+V) into the Gemini chat box and it will create folders and sort your chats right away.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiPromptTemplate": {
+    "message": "You are an AI smart-sort manager helping me organize my web browser conversations.\nUsing the [My current folder tree] and [Unsorted recent chat list] provided below, sort the chats into categories.\n\n[Instructions]\n1. Chats that are already sorted are not included here — only sort the unsorted ones.\n2. If an existing folder fits, map the chat to that folder's (id).\n3. If no existing folder fits, create as many new \"newFolders\" as needed for the topic.\n   - To make a new top-level folder, set parentId: null.\n   - To nest it under an existing folder, set parentId: \"that folder's ID\".\n\n[My current folder tree]\n$FOLDER_TREE$\n\n[Required JSON output spec]\nRespond only in the schema below — no markdown code fences, no explanation text, pure JSON only.\n```json\n{\n  \"newFolders\": [\n    { \"id\": \"f_new_1\", \"name\": \"New Folder Name\", \"color\": \"#3B82F6\", \"parentId\": null }\n  ],\n  \"mappings\": [\n    { \"chatId\": \"chatId\", \"folderId\": \"existingFolderId_or_f_new_1\" }\n  ]\n}\n```\n\n[Unsorted recent chat list]\n$CHAT_LIST$",
+    "placeholders": {
+      "folder_tree": {
+        "content": "$1"
+      },
+      "chat_list": {
+        "content": "$2"
+      }
+    }
+  },
+  "folderToggleAllTitle": {
+    "message": "Expand/collapse all"
+  },
+  "folderAddRootTitle": {
+    "message": "Add root folder"
+  },
+  "folderLoading": {
+    "message": "Loading folder data..."
+  },
+  "folderModalTitle": {
+    "message": "Add/Edit Folder"
+  },
+  "folderNamePlaceholder": {
+    "message": "Enter a folder name"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "chatFallbackTitle": {
+    "message": "Chat"
+  },
+  "emptyFoldersState": {
+    "message": "No folders yet.<br>Click + to create one."
+  },
+  "folderMenuTitle": {
+    "message": "Folder menu"
+  },
+  "geminiChatMenuTitle": {
+    "message": "Chat menu (rename/remove)"
+  },
+  "removeFromFolderTitle": {
+    "message": "Remove from folder"
+  },
+  "renameChatMenuItem": {
+    "message": "Rename chat"
+  },
+  "removeChatMenuItem": {
+    "message": "Remove from folder"
+  },
+  "renameChatPrompt": {
+    "message": "Enter a new name for this chat:"
+  },
+  "deleteFolderConfirm": {
+    "message": "Delete folder '$NAME$'? Subfolders will be deleted too.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportMdTitle": {
+    "message": "Save answer as Markdown (.md)"
+  },
+  "exportJsonTitle": {
+    "message": "Save question/answer as JSON"
+  },
+  "exportImageModalTitle": {
+    "message": "Choose an image export size"
+  },
+  "exportImageMobileTitle": {
+    "message": "Mobile card (450px)"
+  },
+  "exportImageMobileDesc": {
+    "message": "A slim card sized for KakaoTalk, Instagram, and phone screens"
+  },
+  "exportImageDesktopTitle": {
+    "message": "Desktop card (800px)"
+  },
+  "exportImageDesktopDesc": {
+    "message": "A wide card sized for blogs, Notion pages, and desktop screens"
+  },
+  "errorOffscreenMarkdown": {
+    "message": "An error occurred while rendering the offscreen markdown image: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatingLabel": {
+    "message": "Generating..."
+  },
+  "errorMarkdownLibMissing": {
+    "message": "Failed to load the Markdown conversion library."
+  },
+  "errorMarkdownConvert": {
+    "message": "An error occurred while converting to Markdown: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorHtml2canvasMissing": {
+    "message": "Failed to load the html2canvas library."
+  },
+  "errorImageCapture": {
+    "message": "An error occurred while capturing the image: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorOffscreenImage": {
+    "message": "An error occurred while rendering the offscreen image: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorJsonConvert": {
+    "message": "An error occurred while converting to JSON: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageRefreshTitle": {
+    "message": "Refresh"
+  },
+  "usageToggleTitle": {
+    "message": "Expand/collapse"
+  },
+  "usageCloseTitle": {
+    "message": "Close"
+  },
+  "usageCollapseTitle": {
+    "message": "Collapse"
+  },
+  "demoFolderWork": {
+    "message": "Work"
+  },
+  "demoFolderBizPlan": {
+    "message": "Business Plan"
+  }
+}

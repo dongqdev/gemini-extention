@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gemini Extension Helper</title>
+  <title data-i18n="popupPageTitle">Gemini Extension Helper</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -21,58 +21,58 @@
         </svg>
         <div class="brand-text">
           <h1>Gemini Helper</h1>
-          <span class="brand-sub">폴더 &amp; 사용량 관리</span>
+          <span class="brand-sub" data-i18n="brandSub">Folders &amp; usage manager</span>
         </div>
       </div>
     </header>
 
     <section class="panel">
       <div class="panel-head">
-        <h2>테마</h2>
+        <h2 data-i18n="themeHeading">Theme</h2>
       </div>
-      <div class="segmented" id="theme-toggle-group" role="radiogroup" aria-label="테마 선택">
-        <button type="button" class="segmented-btn active" data-theme="system" role="radio" aria-checked="true" title="시스템 설정에 따름">
+      <div class="segmented" id="theme-toggle-group" role="radiogroup" data-i18n-aria-label="themeSelectAria" aria-label="Select theme">
+        <button type="button" class="segmented-btn active" data-theme="system" role="radio" aria-checked="true" data-i18n-title="themeSystemTitle" title="Follow system setting">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><rect x="2.5" y="4" width="15" height="10" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 17.5h6M10 14v3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          <span>시스템</span>
+          <span data-i18n="themeSystem">System</span>
         </button>
-        <button type="button" class="segmented-btn" data-theme="dark" role="radio" aria-checked="false" title="다크 모드">
+        <button type="button" class="segmented-btn" data-theme="dark" role="radio" aria-checked="false" data-i18n-title="themeDarkTitle" title="Dark mode">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M17 11.5A7 7 0 1 1 8.5 3a5.5 5.5 0 0 0 8.5 8.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-          <span>다크</span>
+          <span data-i18n="themeDark">Dark</span>
         </button>
-        <button type="button" class="segmented-btn" data-theme="light" role="radio" aria-checked="false" title="라이트 모드">
+        <button type="button" class="segmented-btn" data-theme="light" role="radio" aria-checked="false" data-i18n-title="themeLightTitle" title="Light mode">
           <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="3.6" stroke="currentColor" stroke-width="1.4"/><path d="M10 2.5v2M10 15.5v2M17.5 10h-2M4.5 10h-2M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4M15.3 15.3l-1.4-1.4M6.1 6.1 4.7 4.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-          <span>라이트</span>
+          <span data-i18n="themeLight">Light</span>
         </button>
       </div>
     </section>
 
     <section class="panel">
       <div class="panel-head">
-        <h2>사용량</h2>
-        <span class="panel-hint" id="usage-updated-hint">gemini.google.com/usage 연동</span>
+        <h2 data-i18n="usageHeading">Usage</h2>
+        <span class="panel-hint" id="usage-updated-hint" data-i18n="usageHint">Synced from gemini.google.com/usage</span>
       </div>
       <div class="usage-grid">
         <div class="usage-stat">
           <span class="usage-label">Current Usage</span>
           <span class="usage-value" id="current-usage">1%</span>
           <div class="meter"><div class="meter-fill" id="current-progress" style="transform: scaleX(0.01)"></div></div>
-          <span class="usage-sub" id="current-usage-sub">오후 2:23에 초기화</span>
+          <span class="usage-sub" id="current-usage-sub" data-i18n="defaultResetToday">Resets at 7:23 PM</span>
         </div>
         <div class="usage-stat">
           <span class="usage-label">Weekly Limit</span>
           <span class="usage-value" id="weekly-usage">3%</span>
           <div class="meter"><div class="meter-fill meter-fill-weekly" id="weekly-progress" style="transform: scaleX(0.03)"></div></div>
-          <span class="usage-sub" id="weekly-usage-sub">7월 29일 오전 10:23에 초기화</span>
+          <span class="usage-sub" id="weekly-usage-sub" data-i18n="defaultResetWeekly">Resets Jul 29, 10:23 AM</span>
         </div>
       </div>
     </section>
 
     <section class="panel">
       <div class="panel-head">
-        <h2>대화창 너비</h2>
+        <h2 data-i18n="widthHeading">Chat width</h2>
         <span class="width-readout" id="popup-width-val">960px</span>
       </div>
-      <input type="range" id="popup-width-range" class="width-slider" min="750" max="1800" step="25" value="960" aria-label="대화창 폭">
+      <input type="range" id="popup-width-range" class="width-slider" min="750" max="1800" step="25" value="960" data-i18n-aria-label="widthAria" aria-label="Chat width">
       <div class="preset-row">
         <button class="preset-btn popup-preset-btn" data-width="750px">750</button>
         <button class="preset-btn popup-preset-btn" data-width="850px">850</button>
@@ -84,28 +84,28 @@
 
     <section class="panel">
       <div class="panel-head">
-        <h2>백업 &amp; 자동 정리</h2>
+        <h2 data-i18n="backupHeading">Backup &amp; auto-sort</h2>
       </div>
       <div class="button-row">
-        <button id="btn-export-json" class="btn btn-outline" title="폴더 구조 백업">
+        <button id="btn-export-json" class="btn btn-outline" data-i18n-title="exportBtnTitle" title="Back up folder structure">
           <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5v9M5.5 8l3.5 3.5L12.5 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13v1.5A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          내보내기
+          <span data-i18n="exportBtn">Export</span>
         </button>
-        <button id="btn-import-json" class="btn btn-outline" title="폴더 구조 복원">
+        <button id="btn-import-json" class="btn btn-outline" data-i18n-title="importBtnTitle" title="Restore folder structure">
           <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 11.5v-9M5.5 6 9 2.5 12.5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 13v1.5A1.5 1.5 0 0 0 4.5 16h9a1.5 1.5 0 0 0 1.5-1.5V13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          가져오기
+          <span data-i18n="importBtn">Import</span>
         </button>
       </div>
       <button id="btn-ai-prompt" class="btn btn-accent btn-block">
         <svg viewBox="0 0 18 18" fill="none" aria-hidden="true"><path d="M9 2.5 10.2 6.8 14.5 8 10.2 9.2 9 13.5 7.8 9.2 3.5 8 7.8 6.8 9 2.5Z" fill="currentColor"/></svg>
-        AI 폴더 자동 분류 프롬프트 복사
+        <span data-i18n="aiPromptBtn">Copy AI folder-sorting prompt</span>
       </button>
-      <p class="hint-text">폴더 관리는 Gemini 웹 사이드바에서 직접 실행할 수 있습니다.</p>
+      <p class="hint-text" data-i18n="hintText">Manage folders directly from the Gemini web sidebar.</p>
     </section>
 
     <footer class="app-footer">
-      <span>Gemini Extension</span>
-      <span class="version-tag">v1.2.4</span>
+      <span data-i18n="footerName">Gemini Extension</span>
+      <span class="version-tag">v1.3.0</span>
     </footer>
   </div>
   <script src="popup.js"></script>

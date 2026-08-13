@@ -1,0 +1,285 @@
+{
+  "extName": {
+    "message": "Gemini Extension (제미나이 폴더 및 사용량 헬퍼)"
+  },
+  "extDescription": {
+    "message": "제미나이(Gemini) 대화 관리 폴더, 실시간 사용량 위젯, 대화 내보내기 및 대화창 너비 제어 확장 프로그램"
+  },
+  "popupPageTitle": {
+    "message": "Gemini Extension Helper"
+  },
+  "brandSub": {
+    "message": "폴더 & 사용량 관리"
+  },
+  "themeHeading": {
+    "message": "테마"
+  },
+  "themeSelectAria": {
+    "message": "테마 선택"
+  },
+  "themeSystemTitle": {
+    "message": "시스템 설정에 따름"
+  },
+  "themeSystem": {
+    "message": "시스템"
+  },
+  "themeDarkTitle": {
+    "message": "다크 모드"
+  },
+  "themeDark": {
+    "message": "다크"
+  },
+  "themeLightTitle": {
+    "message": "라이트 모드"
+  },
+  "themeLight": {
+    "message": "라이트"
+  },
+  "usageHeading": {
+    "message": "사용량"
+  },
+  "usageHint": {
+    "message": "gemini.google.com/usage 연동"
+  },
+  "widthHeading": {
+    "message": "대화창 너비"
+  },
+  "widthAria": {
+    "message": "대화창 폭"
+  },
+  "backupHeading": {
+    "message": "백업 & 자동 정리"
+  },
+  "exportBtnTitle": {
+    "message": "폴더 구조 백업"
+  },
+  "exportBtn": {
+    "message": "내보내기"
+  },
+  "importBtnTitle": {
+    "message": "폴더 구조 복원"
+  },
+  "importBtn": {
+    "message": "가져오기"
+  },
+  "aiPromptBtn": {
+    "message": "AI 폴더 자동 분류 프롬프트 복사"
+  },
+  "hintText": {
+    "message": "폴더 관리는 Gemini 웹 사이드바에서 직접 실행할 수 있습니다."
+  },
+  "footerName": {
+    "message": "Gemini Extension"
+  },
+  "defaultResetToday": {
+    "message": "오후 7:23에 초기화"
+  },
+  "defaultResetWeekly": {
+    "message": "7월 29일 오전 10:23에 초기화"
+  },
+  "alertExportSuccess": {
+    "message": "폴더 백업 JSON 데이터가 클립보드에 복사되었습니다!\n원하는 곳이나 메모장에 붙여넣기(Ctrl+V) 하실 수 있습니다."
+  },
+  "alertClipboardFail": {
+    "message": "클립보드 복사 실패: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "promptImport": {
+    "message": "복사한 AI 분류 결과 또는 백업 JSON 데이터를 여기에 붙여넣으세요 (Ctrl+V):"
+  },
+  "alertEmptyPaste": {
+    "message": "붙여넣은 내용이 없습니다."
+  },
+  "alertAiClassifyDone": {
+    "message": "AI 자동 분류 완료!\n신규 폴더 $FOLDERS$개 생성 및 미분류 대화 $CHATS$개가 지정된 위치로 안전하게 추가 배치되었습니다.",
+    "placeholders": {
+      "folders": {
+        "content": "$1"
+      },
+      "chats": {
+        "content": "$2"
+      }
+    }
+  },
+  "alertRestoreSuccess": {
+    "message": "폴더 구조가 성공적으로 복원되었습니다!"
+  },
+  "alertUnrecognizedJson": {
+    "message": "인식할 수 없는 JSON 형식입니다.\nAI 분류 결과('mappings') 또는 백업('folders') 데이터인지 확인해주세요."
+  },
+  "alertJsonParseError": {
+    "message": "JSON 파싱 오류: 올바른 JSON 문법인지 확인해주세요.\n$ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "alertAllChatsClassified": {
+    "message": "현재 사이드바의 모든 최근 대화가 이미 폴더에 분류되어 있습니다!\n기존 폴더 트리 프롬프트가 복사되었습니다."
+  },
+  "alertPromptCopied": {
+    "message": "아직 분류되지 않은 미분류 최근 대화 $COUNT$개 목록이 100% 자동으로 포함된 AI 분류 프롬프트가 복사되었습니다!\n\nGemini 대화창에 바로 붙여넣기(Ctrl+V) 하시면 AI가 신규 폴더 생성 및 대화 분류를 즉시 수행합니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "aiPromptTemplate": {
+    "message": "너는 나의 웹 브라우저 대화 정리를 돕는 AI 스마트 분류 매니저야.\n아래 제공되는 [현재 나의 폴더 트리 구조]와 [분류할 미분류 최근 대화 목록]을 바탕으로 대화를 카테고리별로 정돈해 줘.\n\n[작업 지침]\n1. 이미 분류된 대화는 포함되어 있지 않아. 미분류 대화들만 새로 정리해 줘.\n2. 기존 폴더 구조 중 적합한 카테고리가 있다면 해당 기존 폴더(id)로 대화를 매핑해 줘.\n3. 기존 폴더 중 마땅한 카테고리가 없다면, 주제에 맞는 \"신규 폴더(newFolders)\"를 필요한 만큼 새로 생성해 줘.\n   - 최상위 독립 폴더로 만들고 싶다면 parentId: null 로 명시해.\n   - 특정 기존 폴더의 하위 서브폴더로 넣고 싶다면 parentId: \"해당기존폴더ID\" 로 명시해.\n\n[현재 나의 폴더 트리 구조]\n$FOLDER_TREE$\n\n[요구 결과 JSON 명세]\n아래 Schema 형태로만 응답하고, 마크다운 코드 블록이나 기타 설명 텍스트 없이 오직 순수 JSON 데이터만 반환해 줘.\n```json\n{\n  \"newFolders\": [\n    { \"id\": \"f_new_1\", \"name\": \"신규폴더명\", \"color\": \"#3B82F6\", \"parentId\": null }\n  ],\n  \"mappings\": [\n    { \"chatId\": \"대화ID\", \"folderId\": \"기존폴더ID_또는_f_new_1\" }\n  ]\n}\n```\n\n[분류할 미분류 최근 대화 목록]\n$CHAT_LIST$",
+    "placeholders": {
+      "folder_tree": {
+        "content": "$1"
+      },
+      "chat_list": {
+        "content": "$2"
+      }
+    }
+  },
+  "folderToggleAllTitle": {
+    "message": "전체 펼치기/접기"
+  },
+  "folderAddRootTitle": {
+    "message": "루트 폴더 추가"
+  },
+  "folderLoading": {
+    "message": "폴더 데이터를 읽어오는 중..."
+  },
+  "folderModalTitle": {
+    "message": "폴더 추가/수정"
+  },
+  "folderNamePlaceholder": {
+    "message": "폴더명을 입력하세요"
+  },
+  "cancel": {
+    "message": "취소"
+  },
+  "save": {
+    "message": "저장"
+  },
+  "chatFallbackTitle": {
+    "message": "대화방"
+  },
+  "emptyFoldersState": {
+    "message": "생성된 폴더가 없습니다.<br>+ 버튼을 눌러 새 폴더를 생성하세요."
+  },
+  "folderMenuTitle": {
+    "message": "폴더 메뉴"
+  },
+  "geminiChatMenuTitle": {
+    "message": "대화 메뉴 (이름변경/제외)"
+  },
+  "removeFromFolderTitle": {
+    "message": "폴더에서 제외"
+  },
+  "renameChatMenuItem": {
+    "message": "대화 이름 변경 (Rename)"
+  },
+  "removeChatMenuItem": {
+    "message": "폴더에서 제외 (Remove)"
+  },
+  "renameChatPrompt": {
+    "message": "대화의 새 이름을 입력하세요:"
+  },
+  "deleteFolderConfirm": {
+    "message": "'$NAME$' 폴더를 삭제하시겠습니까? 하위 폴더도 함께 삭제됩니다.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportMdTitle": {
+    "message": "답변 마크다운(.md) 저장"
+  },
+  "exportJsonTitle": {
+    "message": "질문/답변 JSON 구조 저장"
+  },
+  "exportImageModalTitle": {
+    "message": "대화 이미지 저장 방식 선택"
+  },
+  "exportImageMobileTitle": {
+    "message": "모바일용 카드 (450px)"
+  },
+  "exportImageMobileDesc": {
+    "message": "카카오톡, 인스타그램, 스마트폰 화면 공유에 최적화된 슬림 카드"
+  },
+  "exportImageDesktopTitle": {
+    "message": "PC/데스크탑용 카드 (800px)"
+  },
+  "exportImageDesktopDesc": {
+    "message": "블로그, 노션 문서 작성 및 PC 화면에 최적화된 와이드 카드"
+  },
+  "errorOffscreenMarkdown": {
+    "message": "오프스크린 마크다운 이미지 처리 중 오류가 발생했습니다: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "generatingLabel": {
+    "message": "생성 중..."
+  },
+  "errorMarkdownLibMissing": {
+    "message": "Markdown 변환 라이브러리를 로드하지 못했습니다."
+  },
+  "errorMarkdownConvert": {
+    "message": "마크다운 변환 중 오류가 발생했습니다: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorHtml2canvasMissing": {
+    "message": "html2canvas 라이브러리를 로드하지 못했습니다."
+  },
+  "errorImageCapture": {
+    "message": "이미지 캡처 중 오류가 발생했습니다: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorOffscreenImage": {
+    "message": "오프스크린 이미지 처리 중 오류가 발생했습니다: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "errorJsonConvert": {
+    "message": "JSON 변환 중 오류가 발생했습니다: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageRefreshTitle": {
+    "message": "수동 동기화"
+  },
+  "usageToggleTitle": {
+    "message": "접기/펼치기"
+  },
+  "usageCloseTitle": {
+    "message": "닫기"
+  },
+  "usageCollapseTitle": {
+    "message": "접기"
+  },
+  "demoFolderWork": {
+    "message": "업무"
+  },
+  "demoFolderBizPlan": {
+    "message": "사업계획"
+  }
+}

@@ -3,7 +3,7 @@
     "message": "Gemini Extension (Folder & Usage Helper)"
   },
   "extDescription": {
-    "message": "A Chrome extension for organizing Gemini conversations into folders, tracking usage in real time, exporting chats, and controlling chat width."
+    "message": "Organize Gemini chats into folders, track usage in real time, export conversations, and control chat width."
   },
   "popupPageTitle": {
     "message": "Gemini Extension Helper"

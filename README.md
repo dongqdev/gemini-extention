@@ -22,8 +22,8 @@ Choose System, Dark, or Light mode; the setting applies instantly to both the ex
 
 ## Screenshots
 
-| Folder management and usage tracker | Conversation export |
-|:---:|:---:|
+| Folder management and usage tracker  |         Conversation export          |
+| :----------------------------------: | :----------------------------------: |
 | ![App screenshot 1](images/app1.png) | ![App screenshot 2](images/app2.png) |
 
 ## Installation

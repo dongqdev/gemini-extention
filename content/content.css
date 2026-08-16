@@ -20,7 +20,9 @@
   flex-direction: column;
   overflow: hidden;
   font-family: 'Outfit', 'Noto Sans KR', sans-serif;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease;
 }
 
 .gemini-toc-container.hidden {
@@ -133,7 +135,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .gemini-toc-float-btn:hover {
@@ -142,7 +146,9 @@
 }
 
 /* 큰 팝업 패널 비활성화 */
-.gemini-toc-container, #gemini-toc-panel, .gemini-toc-float-btn {
+.gemini-toc-container,
+#gemini-toc-panel,
+.gemini-toc-float-btn {
   display: none !important;
 }
 
@@ -167,7 +173,10 @@
   pointer-events: auto;
   cursor: pointer;
   transform: translateY(-50%);
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
 }
 
@@ -202,7 +211,9 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(4px);
   z-index: 10001;
@@ -257,7 +268,11 @@
   padding: 8px 12px 14px 12px;
   border-bottom: 1px solid rgba(128, 128, 128, 0.15);
   margin-bottom: 8px;
-  font-family: Google Sans, Roboto, "Noto Sans KR", sans-serif;
+  font-family:
+    Google Sans,
+    Roboto,
+    'Noto Sans KR',
+    sans-serif;
   color: var(--text-main, #3c4043);
   display: flex;
   flex-direction: column;
@@ -578,7 +593,9 @@
   opacity: 0;
   padding: 2px;
   border-radius: 50%;
-  transition: opacity 0.15s ease, background 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    background 0.15s ease;
 }
 
 .cloned-chat-item:hover .chat-menu-btn {
@@ -603,14 +620,16 @@
   background: #ffffff;
   border: 1px solid #e5e7eb;
   border-radius: 16px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 10px 25px -5px rgba(0, 0, 0, 0.12),
+    0 8px 10px -6px rgba(0, 0, 0, 0.08);
   padding: 12px;
   z-index: 11000;
   width: 200px;
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   animation: fadeIn 0.15s ease-out;
 }
 
@@ -630,7 +649,9 @@
   border-radius: 50%;
   cursor: pointer;
   border: 2px solid transparent;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
   position: relative;
   overflow: hidden;
 }
@@ -642,19 +663,29 @@
 .color-chip-item.active {
   border-color: #374151;
   transform: scale(1.1);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 0 4px rgba(55, 65, 81, 0.2);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 0 4px rgba(55, 65, 81, 0.2);
 }
 
 /* 무지개 커스텀 칩 스펙 */
 .color-chip-item.rainbow-chip {
   background: conic-gradient(
-    #ff453a, #ff9f0a, #ffd60a, #30d158, 
-    #66d4cf, #40c8e0, #0a84ff, #5e5ce6, 
-    #bf5af2, #ff375f, #ff453a
+    #ff453a,
+    #ff9f0a,
+    #ffd60a,
+    #30d158,
+    #66d4cf,
+    #40c8e0,
+    #0a84ff,
+    #5e5ce6,
+    #bf5af2,
+    #ff375f,
+    #ff453a
   );
 }
 
-.color-chip-item.rainbow-chip input[type="color"] {
+.color-chip-item.rainbow-chip input[type='color'] {
   position: absolute;
   top: 0;
   left: 0;
@@ -677,7 +708,9 @@
   color: #374151;
   cursor: pointer;
   border-radius: 8px;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .menu-action-item:hover {
@@ -774,8 +807,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* ==========================================
@@ -795,8 +834,13 @@
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  transition: box-shadow 0.2s ease, width 0.25s ease, border-radius 0.25s ease, padding 0.25s ease;
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  transition:
+    box-shadow 0.2s ease,
+    width 0.25s ease,
+    border-radius 0.25s ease,
+    padding 0.25s ease;
   box-sizing: border-box;
   /* pill -> panel 확장은 flex-direction까지 바뀌는 실제 리레이아웃이라 scaleX로 대체 불가; fixed 포지션이라 리플로우가 위젯 서브트리 밖으로 번지지 않게 contain으로 범위만 제한 */
   contain: layout style;
@@ -877,7 +921,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   line-height: 1;
 }
 
@@ -897,8 +943,12 @@
 }
 
 @keyframes gemini-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* 4. Expanded View Body (Detailed View) */
@@ -1121,7 +1171,7 @@ model-response span,
   width: max-content;
   max-width: 95%;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: #ffffff;
   font-size: 11.5px;
   z-index: 999;
@@ -1157,7 +1207,9 @@ model-response span,
   background: #d97757;
   box-shadow: 0 0 6px rgba(217, 119, 87, 0.8);
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
 }
 
 #gemini-chat-width-range::-webkit-slider-thumb:hover {
@@ -1198,57 +1250,56 @@ model-response span,
 /* ==========================================
    9. 플로팅 사용량 위젯 다크 / 라이트 테마
    ========================================== */
-#gemini-usage-widget[data-theme="light"] {
+#gemini-usage-widget[data-theme='light'] {
   background: #ffffff !important;
   border-color: #dcdcdc !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
   color: #202124 !important;
 }
 
-#gemini-usage-widget[data-theme="light"] .gemini-usage-label {
+#gemini-usage-widget[data-theme='light'] .gemini-usage-label {
   color: #202124 !important;
 }
 
-#gemini-usage-widget[data-theme="light"] .gemini-usage-reset-time {
+#gemini-usage-widget[data-theme='light'] .gemini-usage-reset-time {
   color: #5f6368 !important;
 }
 
-#gemini-usage-widget[data-theme="light"] .gemini-usage-divider {
+#gemini-usage-widget[data-theme='light'] .gemini-usage-divider {
   background-color: #e0e0e0 !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] {
+#gemini-usage-widget[data-theme='dark'] {
   background: #2a2926 !important;
   border-color: rgba(255, 255, 255, 0.15) !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4) !important;
   color: #f5f4ee !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-label {
+#gemini-usage-widget[data-theme='dark'] .gemini-usage-label {
   color: #f5f4ee !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-percent-text {
+#gemini-usage-widget[data-theme='dark'] .gemini-usage-percent-text {
   color: #f5f4ee !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-reset-time {
+#gemini-usage-widget[data-theme='dark'] .gemini-usage-reset-time {
   color: #aba9a0 !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-divider {
+#gemini-usage-widget[data-theme='dark'] .gemini-usage-divider {
   background-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-btn {
+#gemini-usage-widget[data-theme='dark'] .gemini-usage-btn {
   color: #d3cfc2 !important;
 }
 
-#gemini-usage-widget[data-theme="dark"] .gemini-usage-btn:hover {
+#gemini-usage-widget[data-theme='dark'] .gemini-usage-btn:hover {
   background-color: rgba(255, 255, 255, 0.12) !important;
   color: #ffffff !important;
 }
-
 
 .gemini-width-preset-btn.active {
   background: #d97757;
@@ -1276,8 +1327,8 @@ model-response span,
 }
 
 /* 라이트 모드 컨테이너 */
-body[data-theme="light"] .gemini-export-btn-container,
-.gemini-export-btn-container[data-theme="light"] {
+body[data-theme='light'] .gemini-export-btn-container,
+.gemini-export-btn-container[data-theme='light'] {
   background: #ffffff !important;
   border: 1.5px solid #d3cfc2 !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
@@ -1292,8 +1343,8 @@ body[data-theme="light"] .gemini-export-btn-container,
   text-transform: uppercase !important;
 }
 
-body[data-theme="light"] .gemini-export-label,
-.gemini-export-btn-container[data-theme="light"] .gemini-export-label {
+body[data-theme='light'] .gemini-export-label,
+.gemini-export-btn-container[data-theme='light'] .gemini-export-label {
   color: #475569 !important;
 }
 
@@ -1330,22 +1381,22 @@ body[data-theme="light"] .gemini-export-label,
 }
 
 /* 라이트 모드 버튼 및 비활성화 상태 보정 (글자 안 보이는 버그 완치) */
-body[data-theme="light"] .gemini-export-btn,
-.gemini-export-btn-container[data-theme="light"] .gemini-export-btn {
+body[data-theme='light'] .gemini-export-btn,
+.gemini-export-btn-container[data-theme='light'] .gemini-export-btn {
   background: #f5f4ee !important;
   border: 1.5px solid #d3cfc2 !important;
   color: #1f1e1d !important;
 }
 
-body[data-theme="light"] .gemini-export-btn:hover,
-.gemini-export-btn-container[data-theme="light"] .gemini-export-btn:hover {
+body[data-theme='light'] .gemini-export-btn:hover,
+.gemini-export-btn-container[data-theme='light'] .gemini-export-btn:hover {
   background: #d97757 !important;
   border-color: #a94f30 !important;
   color: #ffffff !important;
 }
 
-body[data-theme="light"] .gemini-export-btn:disabled,
-.gemini-export-btn-container[data-theme="light"] .gemini-export-btn:disabled {
+body[data-theme='light'] .gemini-export-btn:disabled,
+.gemini-export-btn-container[data-theme='light'] .gemini-export-btn:disabled {
   background: #e5e2d9 !important;
   border-color: #d3cfc2 !important;
   color: #64748b !important;
@@ -1354,8 +1405,12 @@ body[data-theme="light"] .gemini-export-btn:disabled,
 
 /* 뱅글뱅글 로딩 스피너 애니메이션 */
 @keyframes gemini-spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .gemini-btn-spinner {
@@ -1388,8 +1443,12 @@ body[data-theme="light"] .gemini-export-btn:disabled,
 }
 
 @keyframes geminiFadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .gemini-export-modal-card {
@@ -1400,12 +1459,12 @@ body[data-theme="light"] .gemini-export-btn:disabled,
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: #f5f4ee;
 }
 
-body[data-theme="light"] .gemini-export-modal-card,
-.gemini-export-modal-card[data-theme="light"] {
+body[data-theme='light'] .gemini-export-modal-card,
+.gemini-export-modal-card[data-theme='light'] {
   background: #ffffff;
   border: 1.5px solid #d3cfc2;
   color: #1f1e1d;
@@ -1421,8 +1480,8 @@ body[data-theme="light"] .gemini-export-modal-card,
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-body[data-theme="light"] .gemini-modal-header,
-.gemini-export-modal-card[data-theme="light"] .gemini-modal-header {
+body[data-theme='light'] .gemini-modal-header,
+.gemini-export-modal-card[data-theme='light'] .gemini-modal-header {
   border-bottom-color: #e5e2d9;
 }
 
@@ -1466,8 +1525,8 @@ body[data-theme="light"] .gemini-modal-header,
   transition: all 0.2s ease;
 }
 
-body[data-theme="light"] .gemini-option-card,
-.gemini-export-modal-card[data-theme="light"] .gemini-option-card {
+body[data-theme='light'] .gemini-option-card,
+.gemini-export-modal-card[data-theme='light'] .gemini-option-card {
   background: #f1efe9;
   border-color: #d3cfc2;
 }
@@ -1478,7 +1537,7 @@ body[data-theme="light"] .gemini-option-card,
   transform: translateY(-2px);
 }
 
-body[data-theme="light"] .gemini-option-card:hover {
+body[data-theme='light'] .gemini-option-card:hover {
   background: #f5f4ee !important;
   border-color: #d97757 !important;
 }
@@ -1503,10 +1562,6 @@ body[data-theme="light"] .gemini-option-card:hover {
   color: #aba9a0;
 }
 
-body[data-theme="light"] .gemini-option-card .desc {
+body[data-theme='light'] .gemini-option-card .desc {
   color: #64748b;
 }
-
-
-
-

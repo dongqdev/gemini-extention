@@ -5,7 +5,7 @@
   --bg-elevated: #2a2926;
   --bg-elevated-hover: #343330;
   --bg-sunken: rgba(0, 0, 0, 0.22);
-  --border: rgba(245, 244, 238, 0.10);
+  --border: rgba(245, 244, 238, 0.1);
   --border-strong: rgba(245, 244, 238, 0.18);
 
   --text-main: #f5f4ee;
@@ -26,7 +26,7 @@
   --font-body: 'Manrope', 'Noto Sans KR', -apple-system, sans-serif;
 }
 
-body[data-theme="light"] {
+body[data-theme='light'] {
   --bg-primary: #faf9f5;
   --bg-elevated: #ffffff;
   --bg-elevated-hover: #f1efe9;
@@ -40,7 +40,7 @@ body[data-theme="light"] {
 
   --accent: #c15f3c;
   --accent-strong: #a94f30;
-  --accent-wash: rgba(193, 95, 60, 0.10);
+  --accent-wash: rgba(193, 95, 60, 0.1);
 }
 
 * {
@@ -196,7 +196,9 @@ body {
   padding: 7px 4px;
   border-radius: 7px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
 }
 
 .segmented-btn svg {
@@ -298,7 +300,10 @@ body {
   border-radius: var(--radius-sm);
   padding: 6px 0;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .preset-btn:hover {
@@ -320,7 +325,10 @@ body {
   justify-content: center;
   gap: 6px;
   padding: 8px 10px;
-  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.1s ease;
 }
 
 .btn svg {

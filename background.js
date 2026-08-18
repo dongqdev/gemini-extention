@@ -1,5 +1,30 @@
 // background.js - Gemini Extension Service Worker
 
+// 서비스워커가 (재)기동될 때마다 실행됨: 직전 생애주기에서 사용량 수집 중
+// 서비스워커가 죽어버려 추적을 잃어버린 백그라운드 탭이 남아있다면 정리한다.
+// (아래 activeUsageFetchTabId 등은 일반 변수라 서비스워커가 재시작되면 초기화되므로,
+// chrome.storage.session에 남아있는 값은 곧 "이전 생애주기의 미완료 작업"이라는 뜻)
+(async () => {
+  const stored = await chrome.storage.session.get(['activeUsageFetchTabId']);
+  const orphanTabId = stored.activeUsageFetchTabId;
+  if (orphanTabId != null) {
+    chrome.tabs.remove(orphanTabId, () => {
+      if (chrome.runtime.lastError) {
+        console.warn(
+          '[Background] Orphaned usage tab already gone:',
+          chrome.runtime.lastError.message,
+        );
+      } else {
+        console.log(
+          '[Background] Cleaned up orphaned usage tab from previous SW life:',
+          orphanTabId,
+        );
+      }
+    });
+    await chrome.storage.session.remove(['activeUsageFetchTabId']);
+  }
+})();
+
 // 확장 프로그램 설치 또는 업데이트 시 초기 셋업
 chrome.runtime.onInstalled.addListener(() => {
   console.log('Gemini Extension installed or updated.');
@@ -60,45 +85,27 @@ chrome.runtime.onInstalled.addListener(() => {
   );
 });
 
-// 백그라운드 임시 탭/창 생명주기 관리 변수
+// 백그라운드 임시 탭 생명주기 관리 변수
 let activeUsageFetchTabId = null;
-let activeUsageFetchWindowId = null;
 let isFetchingUsage = false;
 let fetchTimeoutTimer = null;
 let activeUsageFetchCallback = null;
 
 /**
- * 임시 창(탭 포함) 자원 정리 및 닫기
- * 탭 대신 최소화된 별도 창으로 열기 때문에, 창을 통째로 닫으면 탭도 함께 정리된다.
+ * 임시 탭 자원 정리 및 닫기
  */
 function cleanupFetchTab() {
   if (fetchTimeoutTimer) {
     clearTimeout(fetchTimeoutTimer);
     fetchTimeoutTimer = null;
   }
-  const windowId = activeUsageFetchWindowId;
   const tabId = activeUsageFetchTabId;
   activeUsageFetchTabId = null;
-  activeUsageFetchWindowId = null;
-  if (windowId !== null) {
-    chrome.windows.remove(windowId, () => {
+  chrome.storage.session.remove(['activeUsageFetchTabId']);
+  if (tabId !== null) {
+    chrome.tabs.remove(tabId, () => {
       if (chrome.runtime.lastError) {
-        // 창 단위 제거가 실패하면(예: 이미 다른 경로로 창은 없어졌지만 탭만 남은 경우)
-        // 탭 단위로 한 번 더 정리를 시도해 백그라운드 팝업이 화면에 남는 것을 방지한다.
-        console.warn(
-          '[Background] windows.remove failed, falling back to tabs.remove:',
-          chrome.runtime.lastError.message,
-        );
-        if (tabId !== null) {
-          chrome.tabs.remove(tabId, () => {
-            if (chrome.runtime.lastError) {
-              console.warn(
-                '[Background] tabs.remove fallback also failed:',
-                chrome.runtime.lastError.message,
-              );
-            }
-          });
-        }
+        console.warn('[Background] tabs.remove failed:', chrome.runtime.lastError.message);
       }
     });
   }
@@ -145,12 +152,14 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 });
 
 /**
- * 백그라운드에서 최소화된 별도 창을 생성하여 사용량을 정밀 파싱하고 자동 수거합니다.
- * (탭 대신 이 방식을 쓰는 이유: gemini.google.com은 X-Frame-Options: DENY라
+ * 백그라운드 비활성 탭(현재 창 안, active:false)을 열어 사용량을 정밀 파싱하고
+ * 자동 수거합니다.
+ * (별도 OS 창 대신 이 방식을 쓰는 이유: gemini.google.com은 X-Frame-Options: DENY라
  * iframe/Offscreen Document로는 로드 자체가 불가능하다 — 콘텐츠 스크립트가 실제
- * 페이지 DOM을 읽을 수 있어야 하므로 진짜 탭이 필요하지만, 최소화 창에 담아
- * 사용자 탭 스트립에는 전혀 노출되지 않게 한다. 화면 밖 좌표로 옮기는 방법은
- * Chrome이 "창의 50% 이상이 화면 안에 있어야 함"을 강제해서 쓸 수 없었다.)
+ * 페이지 DOM을 읽을 수 있어야 하므로 진짜 탭이 필요하다. 예전엔 최소화된 별도 창을
+ * 썼지만, state:'minimized'가 즉시 반영되지 않아 순간적으로 기존 창을 덮는 현상이
+ * 있었다 — active:false 백그라운드 탭은 새 OS 창 자체를 만들지 않으므로 이 문제가
+ * 구조적으로 없다. 탭 스트립에 1~2초 잠깐 탭이 나타나는 정도의 트레이드오프는 감수.)
  */
 async function startBackgroundUsageFetch() {
   if (isFetchingUsage) {
@@ -159,7 +168,7 @@ async function startBackgroundUsageFetch() {
   }
 
   isFetchingUsage = true;
-  console.log('[Background] Starting background minimized-window usage fetch...');
+  console.log('[Background] Starting background inactive-tab usage fetch...');
 
   return new Promise((resolve, reject) => {
     activeUsageFetchCallback = (err, data) => {
@@ -176,78 +185,37 @@ async function startBackgroundUsageFetch() {
       (chrome.i18n && chrome.i18n.getUILanguage && chrome.i18n.getUILanguage()) || 'en';
     const usagePageLang = uiLang.toLowerCase().startsWith('ko') ? 'ko' : 'en';
 
-    chrome.windows.create(
+    chrome.tabs.create(
       {
         url: `https://gemini.google.com/usage?hl=${usagePageLang}`,
-        type: 'popup',
-        // 화면 밖 좌표(예: left:-2000)는 Chrome이 "창의 50% 이상이 화면 안에 있어야 함"을
-        // 강제해서 바로 "Invalid value for bounds" 에러로 거부된다 (실측 확인).
-        // 그래서 최소화 상태로 띄운다 - state와 left/top/width/height는 같이 못 쓴다.
-        state: 'minimized',
-        focused: false,
+        active: false,
       },
-      (win) => {
-        if (chrome.runtime.lastError || !win) {
+      (tab) => {
+        if (chrome.runtime.lastError || !tab) {
           isFetchingUsage = false;
           activeUsageFetchCallback = null;
           reject(
             new Error(
-              chrome.runtime.lastError
-                ? chrome.runtime.lastError.message
-                : 'Failed to create window',
+              chrome.runtime.lastError ? chrome.runtime.lastError.message : 'Failed to create tab',
             ),
           );
           return;
         }
 
-        const armTimeout = () => {
-          fetchTimeoutTimer = setTimeout(() => {
-            console.warn('[Background] Scrape process timed out. Closing temporary window...');
-            if (activeUsageFetchCallback) {
-              activeUsageFetchCallback(new Error('Scrape process timed out'));
-            }
-            cleanupFetchTab();
-          }, 15000);
-        };
+        activeUsageFetchTabId = tab.id;
+        chrome.storage.session.set({ activeUsageFetchTabId: tab.id });
+        console.log(
+          '[Background] Temporary background tab created for usage fetch. tabId:',
+          tab.id,
+        );
 
-        // windows.create()의 콜백 Window 객체는 보통 tabs를 바로 포함하지만,
-        // 혹시 비어 있는 경우를 대비해 tabs.query로 한 번 더 보강 조회
-        const tab = win.tabs && win.tabs[0];
-        if (tab) {
-          activeUsageFetchWindowId = win.id;
-          activeUsageFetchTabId = tab.id;
-          console.log(
-            '[Background] Temporary minimized window created for usage fetch. windowId:',
-            win.id,
-            'tabId:',
-            activeUsageFetchTabId,
-          );
-          armTimeout();
-        } else {
-          chrome.tabs.query({ windowId: win.id }, (tabs) => {
-            if (chrome.runtime.lastError || !tabs || !tabs[0]) {
-              isFetchingUsage = false;
-              activeUsageFetchCallback = null;
-              reject(
-                new Error(
-                  chrome.runtime.lastError
-                    ? chrome.runtime.lastError.message
-                    : 'Failed to locate tab in new window',
-                ),
-              );
-              return;
-            }
-            activeUsageFetchWindowId = win.id;
-            activeUsageFetchTabId = tabs[0].id;
-            console.log(
-              '[Background] Temporary minimized window created for usage fetch. windowId:',
-              win.id,
-              'tabId:',
-              activeUsageFetchTabId,
-            );
-            armTimeout();
-          });
-        }
+        fetchTimeoutTimer = setTimeout(() => {
+          console.warn('[Background] Scrape process timed out. Closing temporary tab...');
+          if (activeUsageFetchCallback) {
+            activeUsageFetchCallback(new Error('Scrape process timed out'));
+          }
+          cleanupFetchTab();
+        }, 15000);
       },
     );
   });

@@ -37,21 +37,21 @@ document.addEventListener('DOMContentLoaded', () => {
   function loadUsageStats() {
     chrome.storage.local.get(['usageFetchedData'], (result) => {
       const data = result.usageFetchedData || {
-        current: '14%',
-        weekly: '3%',
+        current: '–%',
+        weekly: '–%',
         currentReset: t('defaultResetToday'),
         weeklyReset: t('defaultResetWeekly'),
       };
 
-      if (currentUsageVal) currentUsageVal.innerHTML = data.current || '14%';
-      if (weeklyUsageVal) weeklyUsageVal.innerHTML = data.weekly || '3%';
+      if (currentUsageVal) currentUsageVal.innerHTML = data.current || '–%';
+      if (weeklyUsageVal) weeklyUsageVal.innerHTML = data.weekly || '–%';
 
       if (currentUsageSub) currentUsageSub.innerText = data.currentReset || t('defaultResetToday');
       if (weeklyUsageSub) weeklyUsageSub.innerText = data.weeklyReset || t('defaultResetWeekly');
 
-      // 프로그래스 바 비율 시각화
-      const currentNum = parseInt((data.current || '14%').replace('%', ''), 10) || 14;
-      const weeklyNum = parseInt((data.weekly || '3%').replace('%', ''), 10) || 3;
+      // 프로그래스 바 비율 시각화 (아직 실제 값을 못 불러왔으면 빈 바로 표시)
+      const currentNum = parseInt((data.current || '').replace('%', ''), 10) || 0;
+      const weeklyNum = parseInt((data.weekly || '').replace('%', ''), 10) || 0;
 
       if (currentProgress)
         currentProgress.style.transform = `scaleX(${Math.min(100, Math.max(0, currentNum)) / 100})`;

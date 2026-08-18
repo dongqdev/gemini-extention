@@ -72,10 +72,10 @@
     "message": "Gemini Extension"
   },
   "defaultResetToday": {
-    "message": "Resets at 7:23 PM"
+    "message": "Loading..."
   },
   "defaultResetWeekly": {
-    "message": "Resets Jul 29, 10:23 AM"
+    "message": "Loading..."
   },
   "alertExportSuccess": {
     "message": "Folder backup JSON copied to clipboard!\nPaste it (Ctrl+V) wherever you'd like to save it."

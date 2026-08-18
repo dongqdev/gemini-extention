@@ -1885,8 +1885,8 @@ function extractUsageFromDOM() {
     if (!hasUsageIndicator) return null;
 
     const usageInfo = parseUsageText(fullText, {
-      current: '14%',
-      weekly: '3%',
+      current: '–%',
+      weekly: '–%',
       currentReset: t('defaultResetToday'),
       weeklyReset: t('defaultResetWeekly'),
     });
@@ -1905,8 +1905,8 @@ function fetchGeminiUsage(callback, forceFetch = false) {
   // 0. 스토리지에 저장되어 있던 소중한 유효 최신 데이터를 먼저 불러옴 (1% 튕김 원천 방지!)
   safeStorageLocalGet(['usageFetchedData'], (storageRes) => {
     const savedData = storageRes.usageFetchedData || {
-      current: '14%',
-      weekly: '3%',
+      current: '–%',
+      weekly: '–%',
       currentReset: t('defaultResetToday'),
       weeklyReset: t('defaultResetWeekly'),
     };
@@ -1951,8 +1951,8 @@ function setupUsageFloatingWidget() {
     <div class="gemini-usage-header">
       <!-- Compact View Body -->
       <div class="gemini-usage-compact-body">
-        <div class="gemini-usage-item">Current: <span class="val" id="gemini-usage-current-compact">1%</span></div>
-        <div class="gemini-usage-item">Weekly: <span class="val" id="gemini-usage-weekly-compact">3%</span></div>
+        <div class="gemini-usage-item">Current: <span class="val" id="gemini-usage-current-compact">–%</span></div>
+        <div class="gemini-usage-item">Weekly: <span class="val" id="gemini-usage-weekly-compact">–%</span></div>
       </div>
 
       <!-- Actions -->
@@ -1981,9 +1981,9 @@ function setupUsageFloatingWidget() {
         </div>
         <div class="gemini-usage-row-bottom">
           <div class="gemini-usage-progress-bar">
-            <div class="gemini-usage-progress-fill" id="gemini-usage-current-bar" style="transform: scaleX(0.01);"></div>
+            <div class="gemini-usage-progress-fill" id="gemini-usage-current-bar" style="transform: scaleX(0);"></div>
           </div>
-          <span class="gemini-usage-percent-text" id="gemini-usage-current-expanded">1%</span>
+          <span class="gemini-usage-percent-text" id="gemini-usage-current-expanded">–%</span>
         </div>
       </div>
 
@@ -1995,9 +1995,9 @@ function setupUsageFloatingWidget() {
         </div>
         <div class="gemini-usage-row-bottom">
           <div class="gemini-usage-progress-bar">
-            <div class="gemini-usage-progress-fill" id="gemini-usage-weekly-bar" style="transform: scaleX(0.03);"></div>
+            <div class="gemini-usage-progress-fill" id="gemini-usage-weekly-bar" style="transform: scaleX(0);"></div>
           </div>
-          <span class="gemini-usage-percent-text" id="gemini-usage-weekly-expanded">3%</span>
+          <span class="gemini-usage-percent-text" id="gemini-usage-weekly-expanded">–%</span>
         </div>
       </div>
 
@@ -2335,8 +2335,8 @@ function performIframeUsageFetch(sendResponse) {
 
           safeStorageLocalGet(['usageFetchedData'], (result) => {
             const savedData = result.usageFetchedData || {
-              current: '14%',
-              weekly: '3%',
+              current: '–%',
+              weekly: '–%',
               currentReset: t('defaultResetToday'),
               weeklyReset: t('defaultResetWeekly'),
             };
@@ -2381,8 +2381,8 @@ function performIframeUsageFetch(sendResponse) {
 
           safeStorageLocalGet(['usageFetchedData'], (result) => {
             const savedData = result.usageFetchedData || {
-              current: '14%',
-              weekly: '3%',
+              current: '–%',
+              weekly: '–%',
               currentReset: t('defaultResetToday'),
               weeklyReset: t('defaultResetWeekly'),
             };
@@ -2492,8 +2492,8 @@ function performDirectUsageScrape(sendResponse) {
 
         safeStorageLocalGet(['usageFetchedData'], (result) => {
           const savedData = result.usageFetchedData || {
-            current: '14%',
-            weekly: '3%',
+            current: '–%',
+            weekly: '–%',
             currentReset: t('defaultResetToday'),
             weeklyReset: t('defaultResetWeekly'),
           };

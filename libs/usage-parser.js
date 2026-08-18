@@ -40,7 +40,7 @@ function parseUsageText(fullText, fallbackData = {}) {
   }
 
   // 1. 현재 사용량 수치 파싱
-  let currentVal = fallbackData.current || "14%";
+  let currentVal = fallbackData.current || "–%";
   const currentMatch = currentPart.match(/(\d+)\s*%\s*(?:사용됨|used|consumed)/i) || 
                        currentPart.match(/(\d+)\s*%/i);
   if (currentMatch) {
@@ -48,7 +48,7 @@ function parseUsageText(fullText, fallbackData = {}) {
   }
 
   // 2. 주간 사용량 수치 파싱
-  let weeklyVal = fallbackData.weekly || "3%";
+  let weeklyVal = fallbackData.weekly || "–%";
   if (weeklyPart) {
     const weeklyMatch = weeklyPart.match(/(\d+)\s*%\s*(?:사용됨|used|consumed)/i) || 
                         weeklyPart.match(/(\d+)\s*%/i);
@@ -58,7 +58,7 @@ function parseUsageText(fullText, fallbackData = {}) {
   }
 
   // 3. 현재 사용량 초기화 시각 파싱
-  let currentReset = fallbackData.currentReset || "오후 7:23에 초기화";
+  let currentReset = fallbackData.currentReset || "불러오는 중...";
   const currentResetMatch = currentPart.match(/오[전후]\s*\d{1,2}:\d{2}(?:\s*에\s*초기화)?/i) ||
                             currentPart.match(/(?:resets|reset)\s*at\s*오[전후]\s*\d{1,2}:\d{2}/i) ||
                             currentPart.match(/(?:resets\s*at\s*)?\d{1,2}:\d{2}\s*(?:am|pm)/i);
@@ -71,7 +71,7 @@ function parseUsageText(fullText, fallbackData = {}) {
   }
 
   // 4. 주간 사용량 초기화 시각 파싱
-  let weeklyReset = fallbackData.weeklyReset || "7월 29일 오전 10:23에 초기화";
+  let weeklyReset = fallbackData.weeklyReset || "불러오는 중...";
   if (weeklyPart) {
     const weeklyResetMatch = weeklyPart.match(/\d+월\s*\d+일\s*오[전후]\s*\d{1,2}:\d{2}(?:\s*에\s*초기화)?/i) ||
                              weeklyPart.match(/(?:resets|reset)\s*at\s*.*?\d{1,2}:\d{2}\s*(?:am|pm)/i) ||
